@@ -4,7 +4,7 @@
 # GitHub → Settings → Actions → Runners → New self-hosted runner) is read
 # from RUNNER_TOKEN or a hidden prompt — never from argv, chat or the repo.
 #   ./install_runner_vktes.sh          # asks for the token
-#   ./install_runner_vktes.sh remove   # deregister (asks for a removal token)
+#   ./install_runner_vktes.sh remove   # deregister — ONLY the operator, by his word (CLAUDE.md taboo)
 set -euo pipefail
 VERSION=2.321.0
 URL=https://github.com/Leonidy431/VKTES
