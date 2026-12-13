@@ -1,7 +1,7 @@
 // Борей CAGE_MILL v2 — шар-клетка, винты в 5 плоскостях, внешняя сфера на карданном подвесе.
 include <params.scad>
-sphere_r   = 1050;                 // внешняя сфера: охватывает диски несущих винтов (600+381) + запас
-cap_r      = 560;                  // радиус плоского нижнего среза (полоз)
+sphere_r   = 770;   // v3: Ø1.54 м (было 2.1)                 // внешняя сфера: охватывает диски несущих винтов (600+381) + запас
+cap_r      = 420;                  // радиус плоского нижнего среза (полоз)
 cap_h      = sphere_r - sqrt(sphere_r*sphere_r - cap_r*cap_r);
 core_z     = sphere_r - cap_h;     // сфера усечена снизу: плоский срез на z=0
 bot_cap_z  = 0;                    // нижняя точка сферы (контакт с кровлей)
@@ -45,8 +45,8 @@ module plane1_lift() {     // плоскость 1: горизонтальная
 }
 module planes2to5_side() { // плоскости 2–5: боковые, наклон side_tilt наружу (полная управляемость 6 DOF)
     for (i = [0 : side_n - 1]) rotate([0, 0, 45 + i * 360 / side_n]) {
-        color("black") translate([0, 0, core_z - 150]) rotate([0, 90, 0]) cylinder(d = arm_d * .8, h = side_r);
-        translate([side_r, 0, core_z - 150]) rotate([0, side_tilt, 0]) { motor(70, 35); translate([0, 0, 40]) prop_disc(side_prop_d); }
+        color("black") translate([0, 0, core_z - 110]) rotate([0, 90, 0]) cylinder(d = arm_d * .8, h = side_r);
+        translate([side_r, 0, core_z - 110]) rotate([0, side_tilt, 0]) { motor(70, 35); translate([0, 0, 40]) prop_disc(side_prop_d); }
     }
 }
 // ---------- Чистящий ярус: у нижнего полюса, в улитке, вне потока несущих винтов ----------
@@ -56,7 +56,7 @@ module paddle_rotor() {
         linear_extrude(height = paddle_h, twist = paddle_twist, slices = 8)
             translate([20, -paddle_t/2]) square([cut_prop_d/2 - 20, paddle_t]);
 }
-cutter_r_eff = 230;   // роторы у полюса: внутри конуса тени ядра, воздух несущих идёт мимо
+cutter_r_eff = 180;   // роторы у полюса: внутри конуса тени ядра, воздух несущих идёт мимо
 module cutter_tier() {
     for (i = [0 : 1]) rotate([0, 0, i * 180]) translate([cutter_r_eff, 0, blade_z]) {
         paddle_rotor(); translate([0, 0, paddle_h + 4]) motor(cut_motor_d, cut_motor_h);

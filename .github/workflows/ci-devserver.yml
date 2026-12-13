@@ -1,0 +1,13 @@
+name: Boreas CI (dev server)
+on:
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: [self-hosted, vktes]
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m pip install --user -q ruff mypy pytest pytest-cov
+      - run: python3 -m ruff check blueos tests
+      - run: python3 -m mypy --strict --ignore-missing-imports blueos
+      - run: python3 -m pytest tests -q --cov=blueos --cov-fail-under=99
