@@ -7,6 +7,7 @@
     TRANSIT     — Перелёт к точке начала очередной дорожки
     BULLDOZER   — Активная уборка снега (толкание к краю)
     HOVER_BLOW  — Обдув рыхлого снега зависанием (без контакта)
+    CAGE_MILL   — Дрон в сетке, рубящие винты (концепт, выключен по умолчанию)
     RETREAT     — Возврат на точку зарядки
     EMERGENCY   — Аварийный режим (отстыковка отвала, зависание/посадка)
 """
@@ -27,6 +28,7 @@ class State(enum.Enum):
     TRANSIT = "TRANSIT"
     BULLDOZER = "BULLDOZER"
     HOVER_BLOW = "HOVER_BLOW"
+    CAGE_MILL = "CAGE_MILL"
     RETREAT = "RETREAT"
     EMERGENCY = "EMERGENCY"
 
@@ -34,9 +36,16 @@ class State(enum.Enum):
 TRANSITIONS: dict[State, set[State]] = {
     State.IDLE: {State.SURVEY, State.TRANSIT, State.EMERGENCY},
     State.SURVEY: {State.TRANSIT, State.IDLE, State.RETREAT, State.EMERGENCY},
-    State.TRANSIT: {State.BULLDOZER, State.HOVER_BLOW, State.RETREAT, State.EMERGENCY},
+    State.TRANSIT: {
+        State.BULLDOZER,
+        State.HOVER_BLOW,
+        State.CAGE_MILL,
+        State.RETREAT,
+        State.EMERGENCY,
+    },
     State.BULLDOZER: {State.RETREAT, State.TRANSIT, State.EMERGENCY},
     State.HOVER_BLOW: {State.RETREAT, State.TRANSIT, State.EMERGENCY},
+    State.CAGE_MILL: {State.RETREAT, State.TRANSIT, State.EMERGENCY},
     State.RETREAT: {State.IDLE, State.EMERGENCY},
     State.EMERGENCY: {State.IDLE},
 }

@@ -23,6 +23,7 @@ import time
 from . import config
 from .backup_power import BackupPowerManager, BackupState
 from .burst_vibrator import BurstMode, BurstVibrator
+from .cage_mill import CageMillController, MillStatus
 from .hover_blow import HoverBlowController
 from .mavlink_interface import MAVLinkInterface
 from .perception import PerceptionModule
@@ -75,6 +76,10 @@ class BoreasController:
         self.thermal = ThermalAnalyzer()
         self.backup = BackupPowerManager()
         self.hover_blow = HoverBlowController()
+        self.cage_mill = CageMillController()
+        # Датчики режима CAGE_MILL (заполняются драйверами дальномера и IMU)
+        self.cage_mill_clearance_mm: float = config.CAGE_MILL_MIN_BLADE_CLEARANCE_MM * 2
+        self.cage_mill_vibration_g: float = 0.0
 
         # Слушатель переходов состояний
         self.sm.add_listener(self._on_state_change)
@@ -269,6 +274,8 @@ class BoreasController:
             self._tick_bulldozer()
         elif state == State.HOVER_BLOW:
             self._tick_hover_blow()
+        elif state == State.CAGE_MILL:
+            self._tick_cage_mill()
         elif state == State.RETREAT:
             self._tick_retreat()
         elif state == State.EMERGENCY:
@@ -391,6 +398,8 @@ class BoreasController:
         # Выбор режима: HOVER_BLOW или BULLDOZER
         if self._recommended_mode == "HOVER_BLOW" and self.hover_blow.plan:
             target_state = State.HOVER_BLOW
+        elif self._recommended_mode == "CAGE_MILL" and config.CAGE_MILL_ENABLED:
+            target_state = State.CAGE_MILL
         elif self._recommended_mode == "SKIP":
             logger.warning("TRANSIT: снег слишком тяжёлый — пропуск")
             self.sm.transition_to(State.RETREAT)
@@ -576,6 +585,36 @@ class BoreasController:
                 len(self.hover_blow.plan.points),
                 self.power.voltage,
             )
+
+    # ------------------------------------------------------------------
+    # CAGE_MILL (концепт: дрон в сетке, рубящие винты)
+    # ------------------------------------------------------------------
+
+    def _tick_cage_mill(self) -> None:
+        elapsed = self.sm.time_in_state
+
+        if elapsed > config.BURST_MAX_DURATION_SEC or self.power.state == PowerState.LOW_POWER:
+            logger.info("CAGE_MILL: таймаут или низкий заряд — RETREAT")
+            self.cage_mill.stop()
+            self.mav.set_ground_steering(0.0, 0.0)
+            self.sm.transition_to(State.RETREAT)
+            return
+
+        if elapsed < 0.2:
+            self.cage_mill.start()
+            self.tilt.prepare_for_flight()
+            return
+
+        status = self.cage_mill.check(self.cage_mill_clearance_mm, self.cage_mill_vibration_g)
+        if status == MillStatus.ABORT:
+            self.cage_mill.stop()
+            self.mav.set_ground_steering(0.0, 0.0)
+            self._completed_lanes += 1
+            self.sm.transition_to(State.RETREAT)
+        elif status == MillStatus.HOLD:
+            self.mav.set_ground_steering(0.0, 0.0)
+        else:
+            self.mav.set_ground_steering(config.CAGE_MILL_ADVANCE_THROTTLE_PCT, 0.0)
 
     # ------------------------------------------------------------------
     # RETREAT

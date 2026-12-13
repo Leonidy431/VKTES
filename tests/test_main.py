@@ -795,3 +795,88 @@ def test_bulldozer_applies_recommended_burst_mode_after_ramp(ctrl, snow, depth, 
     ctrl.burst._cycle_start -= 4.0
     ctrl.burst.get_throttle()
     assert ctrl.burst.mode == expected
+
+
+# ---------------------------------------------------------------------------
+# CAGE_MILL
+# ---------------------------------------------------------------------------
+
+
+def test_transit_selects_cage_mill_when_enabled(ctrl, monkeypatch):
+    monkeypatch.setattr(config, "CAGE_MILL_ENABLED", True)
+    force_state(ctrl, State.TRANSIT)
+    set_time_in_state(ctrl, 2.0)
+    ctrl._recommended_mode = "CAGE_MILL"
+    monkeypatch.setattr(
+        ctrl.planner,
+        "get_next_lane",
+        lambda i: type("L", (), {"waypoints": [type("W", (), {"x": 0.0, "y": 0.0})()]})(),
+    )
+    ctrl._tick_transit()
+    assert ctrl.sm.state == State.CAGE_MILL
+
+
+def test_transit_ignores_cage_mill_when_disabled(ctrl, monkeypatch):
+    force_state(ctrl, State.TRANSIT)
+    set_time_in_state(ctrl, 2.0)
+    ctrl._recommended_mode = "CAGE_MILL"
+    monkeypatch.setattr(
+        ctrl.planner,
+        "get_next_lane",
+        lambda i: type("L", (), {"waypoints": [type("W", (), {"x": 0.0, "y": 0.0})()]})(),
+    )
+    ctrl._tick_transit()
+    assert ctrl.sm.state == State.BULLDOZER
+
+
+def test_tick_dispatches_cage_mill(ctrl, monkeypatch):
+    force_state(ctrl, State.CAGE_MILL)
+    called = []
+    monkeypatch.setattr(ctrl, "_tick_cage_mill", lambda: called.append(1))
+    ctrl._tick()
+    assert called == [1]
+
+
+def test_cage_mill_init_starts(ctrl):
+    force_state(ctrl, State.CAGE_MILL)
+    ctrl._tick_cage_mill()
+    assert ctrl.cage_mill.is_active
+
+
+def test_cage_mill_advances_when_ok(ctrl, monkeypatch):
+    force_state(ctrl, State.CAGE_MILL)
+    set_time_in_state(ctrl, 1.0)
+    calls = []
+    monkeypatch.setattr(ctrl.mav, "set_ground_steering", lambda t, y: calls.append(t) or True)
+    ctrl._tick_cage_mill()
+    assert calls == [config.CAGE_MILL_ADVANCE_THROTTLE_PCT]
+    assert ctrl.sm.state == State.CAGE_MILL
+
+
+def test_cage_mill_holds_on_low_clearance(ctrl, monkeypatch):
+    force_state(ctrl, State.CAGE_MILL)
+    set_time_in_state(ctrl, 1.0)
+    ctrl.cage_mill_clearance_mm = 0.0
+    calls = []
+    monkeypatch.setattr(ctrl.mav, "set_ground_steering", lambda t, y: calls.append(t) or True)
+    ctrl._tick_cage_mill()
+    assert calls == [0.0] and ctrl.sm.state == State.CAGE_MILL
+
+
+def test_cage_mill_aborts_on_vibration(ctrl):
+    force_state(ctrl, State.CAGE_MILL)
+    set_time_in_state(ctrl, 1.0)
+    ctrl.cage_mill.start()
+    ctrl.cage_mill_vibration_g = config.CAGE_MILL_VIBRATION_ABORT_G + 1
+    before = ctrl._completed_lanes
+    ctrl._tick_cage_mill()
+    assert ctrl.sm.state == State.RETREAT
+    assert not ctrl.cage_mill.is_active
+    assert ctrl._completed_lanes == before + 1
+
+
+def test_cage_mill_timeout_retreats(ctrl):
+    force_state(ctrl, State.CAGE_MILL)
+    set_time_in_state(ctrl, config.BURST_MAX_DURATION_SEC + 1)
+    ctrl._tick_cage_mill()
+    assert ctrl.sm.state == State.RETREAT

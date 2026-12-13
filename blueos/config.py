@@ -180,3 +180,22 @@ GEOFENCE_MARGIN_M = 1.0  # м — отступ от края крыши
 MAVLINK_CONNECTION = "udp:127.0.0.1:14550"
 MAVLINK_SYSTEM_ID = 1
 MAVLINK_COMPONENT_ID = 191  # MAV_COMP_ID_ONBOARD_COMPUTER
+
+# ---------------------------------------------------------------------------
+# Режим CAGE_MILL — дрон в защитной сетке, рубящие винты (КОНЦЕПТ)
+# ---------------------------------------------------------------------------
+# Источник: platform-search/variants/README.md. Режим выключен по умолчанию:
+# главная величина CAGE_MILL_CUT_ENERGY_J_PER_KG — допущение, а не замер
+# (протокол замера: platform-search/variants/cut_energy_test_protocol.md).
+CAGE_MILL_ENABLED = False  # включается оператором явно
+CAGE_MILL_MIN_BLADE_CLEARANCE_MM = 30.0  # мм — мин. зазор рубящих винтов до кровли
+CAGE_MILL_UNLOAD_FRACTION = 0.8  # доля веса, которую держат винты
+CAGE_MILL_CONTACT_AREA_M2 = 0.5  # м² — площадь опорного кольца-полоза
+CAGE_MILL_MAX_CONTACT_PRESSURE_KPA = 2.0  # кПа — допустимое давление на кровлю
+CAGE_MILL_CAGE_MASS_KG = 4.0  # кг — масса сетки и кольца
+CAGE_MILL_CUT_ENERGY_J_PER_KG = 5000.0  # Дж/кг — ДОПУЩЕНИЕ, требует замера
+CAGE_MILL_SPEED_MS = 0.5  # м/с — скорость продвижения
+CAGE_MILL_SWATH_M = 1.0  # м — ширина захвата сетки
+CAGE_MILL_ADVANCE_THROTTLE_PCT = 30.0  # % — газ продвижения по кровле
+CAGE_MILL_VIBRATION_ABORT_G = 1.5  # g — СКЗ вибрации: лёд/повреждение лопастей
+CAGE_MILL_ALLOWED_SNOW = ("POWDER", "SETTLED")  # мокрый снег забивает сетку
