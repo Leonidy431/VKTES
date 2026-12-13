@@ -17,15 +17,17 @@ logger = logging.getLogger(__name__)
 @dataclass
 class Obstacle:
     """Обнаруженное препятствие на крыше."""
-    x: float            # м — координата X в системе крыши
-    y: float            # м — координата Y
-    radius: float       # м — радиус зоны исключения
-    label: str = ""     # Тип: "pipe", "antenna", "vent", "unknown"
+
+    x: float  # м — координата X в системе крыши
+    y: float  # м — координата Y
+    radius: float  # м — радиус зоны исключения
+    label: str = ""  # Тип: "pipe", "antenna", "vent", "unknown"
 
 
 @dataclass
 class RoofBoundary:
     """Граница крыши — замкнутый полигон."""
+
     vertices: list[tuple[float, float]] = field(default_factory=list)  # [(x, y), ...]
 
     @property
@@ -63,10 +65,11 @@ class RoofBoundary:
 @dataclass
 class SnowLayer:
     """Оценка снежного покрова в ячейке сетки."""
-    x: float                # м
-    y: float                # м
-    depth_mm: float         # мм — толщина снега
-    surface: str = "snow"   # "snow", "ice", "clear"
+
+    x: float  # м
+    y: float  # м
+    depth_mm: float  # мм — толщина снега
+    surface: str = "snow"  # "snow", "ice", "clear"
 
 
 class PerceptionModule:
@@ -111,8 +114,9 @@ class PerceptionModule:
         - Расчёт высоты снежного покрова по разнице LiDAR-данных
         """
         # Заглушка: в реальной реализации — CV-пайплайн
-        logger.debug("Perception: обработка кадра, LiDAR-точек: %d",
-                      len(lidar_points) if lidar_points else 0)
+        logger.debug(
+            "Perception: обработка кадра, LiDAR-точек: %d", len(lidar_points) if lidar_points else 0
+        )
 
     def detect_roof_boundary(
         self,
@@ -188,7 +192,10 @@ class PerceptionModule:
         if self._roof.is_valid:
             if not self._roof.contains(x, y):
                 return False
-            if distance_to_polygon_boundary(x, y, self._roof.vertices) < config.MIN_ROOF_EDGE_DISTANCE_M:
+            if (
+                distance_to_polygon_boundary(x, y, self._roof.vertices)
+                < config.MIN_ROOF_EDGE_DISTANCE_M
+            ):
                 return False
 
         for obs in self._obstacles:

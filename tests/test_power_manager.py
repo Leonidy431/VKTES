@@ -17,6 +17,7 @@ def pm():
 # Initial state
 # ---------------------------------------------------------------------------
 
+
 def test_initial_state_is_charging(pm):
     assert pm.state == PowerState.CHARGING
 
@@ -32,6 +33,7 @@ def test_initial_energy_zero(pm):
 # ---------------------------------------------------------------------------
 # energy_percent
 # ---------------------------------------------------------------------------
+
 
 def test_energy_percent_zero_voltage(pm):
     pm.update_telemetry(voltage=0.0, current=0.0, temperature=20.0)
@@ -51,6 +53,7 @@ def test_energy_percent_capped_at_100(pm):
 # ---------------------------------------------------------------------------
 # estimated_burst_time_sec
 # ---------------------------------------------------------------------------
+
 
 def test_estimated_burst_time_zero_energy(pm):
     assert pm.estimated_burst_time_sec == pytest.approx(0.0)
@@ -77,6 +80,7 @@ def test_estimated_burst_time_zero_when_max_thrust_config_zero(pm, monkeypatch):
 # is_burst_ready
 # ---------------------------------------------------------------------------
 
+
 def test_is_burst_ready_false_initially(pm):
     assert pm.is_burst_ready is False
 
@@ -90,6 +94,7 @@ def test_is_burst_ready_true_above_threshold(pm):
 # update_telemetry state transitions
 # ---------------------------------------------------------------------------
 
+
 def test_state_critical_at_emergency_voltage(pm):
     state = pm.update_telemetry(voltage=config.VOLTAGE_EMERGENCY - 1, current=0.0, temperature=20.0)
     assert state == PowerState.CRITICAL
@@ -98,13 +103,16 @@ def test_state_critical_at_emergency_voltage(pm):
 def test_state_low_power(pm):
     state = pm.update_telemetry(
         voltage=(config.VOLTAGE_EMERGENCY + config.VOLTAGE_LOW_POWER) / 2,
-        current=0.0, temperature=20.0,
+        current=0.0,
+        temperature=20.0,
     )
     assert state == PowerState.LOW_POWER
 
 
 def test_state_ready_above_burst_threshold(pm):
-    state = pm.update_telemetry(voltage=config.VOLTAGE_BURST_READY + 5, current=0.0, temperature=20.0)
+    state = pm.update_telemetry(
+        voltage=config.VOLTAGE_BURST_READY + 5, current=0.0, temperature=20.0
+    )
     assert state == PowerState.READY
 
 
@@ -128,6 +136,7 @@ def test_state_stays_discharging_below_ready_threshold(pm):
 # start_charge / start_discharge
 # ---------------------------------------------------------------------------
 
+
 def test_start_charge_sets_state(pm):
     pm.start_charge()
     assert pm.state == PowerState.CHARGING
@@ -150,6 +159,7 @@ def test_start_discharge_when_ready(pm):
 # ---------------------------------------------------------------------------
 # elapsed timers
 # ---------------------------------------------------------------------------
+
 
 def test_discharge_elapsed_zero_before_start(pm):
     assert pm.discharge_elapsed_sec == 0.0

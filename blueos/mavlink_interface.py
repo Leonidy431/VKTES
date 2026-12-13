@@ -20,25 +20,27 @@ logger = logging.getLogger(__name__)
 @dataclass
 class DroneTelemetry:
     """Телеметрия дрона."""
-    lat: float = 0.0             # градусы
-    lon: float = 0.0             # градусы
-    alt_m: float = 0.0           # м — высота над точкой взлёта
-    heading_deg: float = 0.0     # градусы — курс
-    ground_speed_ms: float = 0.0 # м/с — скорость над землёй
-    battery_voltage: float = 0.0 # В — напряжение бортовой шины
-    battery_current: float = 0.0 # А — ток потребления
+
+    lat: float = 0.0  # градусы
+    lon: float = 0.0  # градусы
+    alt_m: float = 0.0  # м — высота над точкой взлёта
+    heading_deg: float = 0.0  # градусы — курс
+    ground_speed_ms: float = 0.0  # м/с — скорость над землёй
+    battery_voltage: float = 0.0  # В — напряжение бортовой шины
+    battery_current: float = 0.0  # А — ток потребления
     armed: bool = False
     mode: str = "STABILIZE"
-    gps_fix: int = 0             # 0=нет, 3=3D fix
+    gps_fix: int = 0  # 0=нет, 3=3D fix
 
 
 @dataclass
 class GroundStationTelemetry:
     """Телеметрия наземной станции (через кабель)."""
-    supercap_voltage: float = 0.0    # В
-    supercap_current: float = 0.0    # А
+
+    supercap_voltage: float = 0.0  # В
+    supercap_current: float = 0.0  # А
     supercap_energy_kj: float = 0.0  # кДж
-    supercap_temp_c: float = 20.0    # °C
+    supercap_temp_c: float = 20.0  # °C
     charger_active: bool = False
     boost_active: bool = False
     tether_connected: bool = False
@@ -139,8 +141,7 @@ class MAVLinkInterface:
 
     def goto(self, lat: float, lon: float, alt: float, speed: float = 1.0) -> bool:
         """Перелёт в указанную точку (GUIDED)."""
-        logger.info("GOTO: (%.6f, %.6f) alt=%.1f м, speed=%.1f м/с",
-                     lat, lon, alt, speed)
+        logger.info("GOTO: (%.6f, %.6f) alt=%.1f м, speed=%.1f м/с", lat, lon, alt, speed)
         return True
 
     def goto_local(self, x: float, y: float, z: float, speed: float = 0.5) -> bool:
@@ -163,8 +164,7 @@ class MAVLinkInterface:
 
         Используется в режиме BULLDOZER.
         """
-        logger.debug("Ground Steering: throttle=%.0f%%, yaw=%.1f°/с",
-                      throttle_pct, yaw_rate_dps)
+        logger.debug("Ground Steering: throttle=%.0f%%, yaw=%.1f°/с", throttle_pct, yaw_rate_dps)
         return True
 
     # ------------------------------------------------------------------

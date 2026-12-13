@@ -60,7 +60,12 @@ def polygon_centroid(vertices: list[tuple[float, float]]) -> tuple[float, float]
 
 
 def point_to_segment_distance(
-    px: float, py: float, ax: float, ay: float, bx: float, by: float,
+    px: float,
+    py: float,
+    ax: float,
+    ay: float,
+    bx: float,
+    by: float,
 ) -> float:
     """Кратчайшее расстояние от точки (px,py) до отрезка (ax,ay)-(bx,by)."""
     dx, dy = bx - ax, by - ay
@@ -73,7 +78,9 @@ def point_to_segment_distance(
 
 
 def distance_to_polygon_boundary(
-    x: float, y: float, vertices: list[tuple[float, float]],
+    x: float,
+    y: float,
+    vertices: list[tuple[float, float]],
 ) -> float:
     """Кратчайшее расстояние от точки до ближайшего ребра полигона."""
     n = len(vertices)

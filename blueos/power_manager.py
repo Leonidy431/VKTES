@@ -20,11 +20,12 @@ logger = logging.getLogger(__name__)
 
 class PowerState(enum.Enum):
     """Состояние энергосистемы."""
-    CHARGING = "CHARGING"          # Зарядка ионисторов
-    READY = "READY"                # Готов к циклу BURST
-    DISCHARGING = "DISCHARGING"    # Разряд (активная работа)
-    LOW_POWER = "LOW_POWER"        # Низкий заряд — только зависание
-    CRITICAL = "CRITICAL"          # Аварийный уровень
+
+    CHARGING = "CHARGING"  # Зарядка ионисторов
+    READY = "READY"  # Готов к циклу BURST
+    DISCHARGING = "DISCHARGING"  # Разряд (активная работа)
+    LOW_POWER = "LOW_POWER"  # Низкий заряд — только зависание
+    CRITICAL = "CRITICAL"  # Аварийный уровень
 
 
 class PowerManager:
@@ -37,10 +38,10 @@ class PowerManager:
 
     def __init__(self) -> None:
         self._state = PowerState.CHARGING
-        self._voltage: float = 0.0             # В — текущее напряжение банка
-        self._current: float = 0.0             # А — текущий ток
-        self._temperature: float = 20.0        # °C — температура банка
-        self._energy_kj: float = 0.0           # кДж — оставшаяся энергия
+        self._voltage: float = 0.0  # В — текущее напряжение банка
+        self._current: float = 0.0  # А — текущий ток
+        self._temperature: float = 20.0  # °C — температура банка
+        self._energy_kj: float = 0.0  # кДж — оставшаяся энергия
         self._charge_start_time: float = 0.0
         self._discharge_start_time: float = 0.0
 
@@ -100,7 +101,10 @@ class PowerManager:
         if new_state != self._state:
             logger.info(
                 "Энергосистема: %s → %s (V=%.1fВ, E=%.0fкДж)",
-                self._state.value, new_state.value, voltage, self._energy_kj,
+                self._state.value,
+                new_state.value,
+                voltage,
+                self._energy_kj,
             )
             self._state = new_state
 
@@ -117,7 +121,8 @@ class PowerManager:
         if not self.is_burst_ready:
             logger.warning(
                 "Попытка BURST при V=%.1fВ < порога %.1fВ",
-                self._voltage, config.VOLTAGE_BURST_READY,
+                self._voltage,
+                config.VOLTAGE_BURST_READY,
             )
             return
         self._discharge_start_time = time.monotonic()

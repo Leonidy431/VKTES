@@ -19,7 +19,7 @@ jobs:
           cache: pip
 
       - name: Install dev dependencies
-        run: pip install ruff mypy types-all
+        run: pip install ruff mypy
 
       - name: Ruff lint
         run: ruff check blueos/ tests/
@@ -98,7 +98,7 @@ jobs:
 
       - name: Check coverage threshold
         run: |
-          pytest tests/ -m "not safety" \
+          pytest tests/ \
             --cov=blueos \
             --cov-fail-under=99 \
             -q

@@ -17,6 +17,7 @@ def ctrl():
 # Dataclasses
 # ---------------------------------------------------------------------------
 
+
 def test_blow_point_defaults():
     p = BlowPoint(x=1.0, y=2.0)
     assert p.completed is False
@@ -53,6 +54,7 @@ def test_plan_current_point_valid():
 # Initial state
 # ---------------------------------------------------------------------------
 
+
 def test_initial_not_active(ctrl):
     assert ctrl.is_active is False
 
@@ -69,6 +71,7 @@ def test_initial_throttle_and_altitude(ctrl):
 # ---------------------------------------------------------------------------
 # generate_plan
 # ---------------------------------------------------------------------------
+
 
 def test_generate_plan_too_few_vertices(ctrl):
     plan = ctrl.generate_plan([(0.0, 0.0), (1.0, 1.0)])
@@ -97,6 +100,7 @@ def test_generate_plan_with_small_obstacle(ctrl):
 # ---------------------------------------------------------------------------
 # start / stop
 # ---------------------------------------------------------------------------
+
 
 def test_start_without_plan_does_nothing(ctrl):
     ctrl.start()
@@ -130,6 +134,7 @@ def test_stop_with_plan(ctrl):
 # ---------------------------------------------------------------------------
 # update
 # ---------------------------------------------------------------------------
+
 
 def test_update_not_active_returns_hover_position(ctrl):
     x, y, z, done = ctrl.update(0.1)
@@ -177,6 +182,7 @@ def test_update_last_point_completes_plan(ctrl):
 # ---------------------------------------------------------------------------
 # adjust_for_snow_depth
 # ---------------------------------------------------------------------------
+
 
 def test_adjust_for_shallow_snow(ctrl):
     ctrl.adjust_for_snow_depth(30.0)

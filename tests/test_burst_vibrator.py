@@ -16,6 +16,7 @@ def bv():
 # Initial state
 # ---------------------------------------------------------------------------
 
+
 def test_initial_mode_is_continuous(bv):
     assert bv.mode == BurstMode.CONTINUOUS
 
@@ -31,6 +32,7 @@ def test_initial_pulse_count_zero(bv):
 # ---------------------------------------------------------------------------
 # set_mode
 # ---------------------------------------------------------------------------
+
 
 def test_set_mode_same_is_noop(bv):
     bv.set_mode(BurstMode.CONTINUOUS)
@@ -74,6 +76,7 @@ def test_set_mode_continuous_explicit(bv):
 # get_throttle
 # ---------------------------------------------------------------------------
 
+
 def test_get_throttle_disabled_returns_high(bv):
     bv._enabled = False
     bv._throttle_high = 42.0
@@ -88,6 +91,7 @@ def test_get_throttle_continuous_default(bv):
 
 def config_throttle_high():
     from blueos import config
+
     return config.BURST_PULSE_THROTTLE_HIGH
 
 
@@ -135,6 +139,7 @@ def test_get_throttle_ramp_completes_switches_to_pulsed(bv):
 # get_visibility_window
 # ---------------------------------------------------------------------------
 
+
 def test_visibility_window_disabled(bv):
     bv._enabled = False
     assert bv.get_visibility_window() is False
@@ -162,6 +167,7 @@ def test_visibility_window_false_in_on_phase(bv):
 # reset
 # ---------------------------------------------------------------------------
 
+
 def test_reset_clears_counters(bv):
     bv.set_mode(BurstMode.PULSED)
     cycle_duration = bv._on_duration + bv._off_duration
@@ -178,14 +184,18 @@ def test_reset_clears_counters(bv):
 # recommend_mode
 # ---------------------------------------------------------------------------
 
-@pytest.mark.parametrize("snow_type,depth,expected", [
-    ("POWDER", 100, BurstMode.CONTINUOUS),
-    ("POWDER", 200, BurstMode.PULSED),
-    ("SETTLED", 200, BurstMode.PULSED),
-    ("WET", 200, BurstMode.HAMMER),
-    ("ICE", 50, BurstMode.HAMMER),
-    ("UNKNOWN", 100, BurstMode.PULSED),
-])
+
+@pytest.mark.parametrize(
+    "snow_type,depth,expected",
+    [
+        ("POWDER", 100, BurstMode.CONTINUOUS),
+        ("POWDER", 200, BurstMode.PULSED),
+        ("SETTLED", 200, BurstMode.PULSED),
+        ("WET", 200, BurstMode.HAMMER),
+        ("ICE", 50, BurstMode.HAMMER),
+        ("UNKNOWN", 100, BurstMode.PULSED),
+    ],
+)
 def test_recommend_mode(bv, snow_type, depth, expected):
     assert bv.recommend_mode(snow_type, depth) == expected
 
