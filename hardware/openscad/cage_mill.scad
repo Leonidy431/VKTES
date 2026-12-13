@@ -1,0 +1,77 @@
+// Борей CAGE_MILL v2 — шар-клетка, винты в 5 плоскостях, внешняя сфера на карданном подвесе.
+include <params.scad>
+sphere_r   = 1050;                 // внешняя сфера: охватывает диски несущих винтов (600+381) + запас
+cap_r      = 560;                  // радиус плоского нижнего среза (полоз)
+cap_h      = sphere_r - sqrt(sphere_r*sphere_r - cap_r*cap_r);
+core_z     = sphere_r - cap_h;     // сфера усечена снизу: плоский срез на z=0
+bot_cap_z  = 0;                    // нижняя точка сферы (контакт с кровлей)
+blade_z    = min_blade_clearance; // низ лопаток 30 мм над кровлей
+mesh_n     = 18;                   // меридианы
+
+module prop_disc(d) { color("silver", 0.35) cylinder(d = d, h = 4, center = true); }
+module motor(d, h)  { color("dimgray") cylinder(d = d, h = h); }
+
+// ---------- Внешняя сфера (стеклопластик + Dyneema), вращается свободно ----------
+module outer_sphere() {
+    intersection() { translate([-3000, -3000, skid_tube_d/2]) cube(6000); sphere_wires(); }
+    skid();
+}
+module sphere_wires() {
+    color("darkorange") translate([0, 0, core_z]) {
+        for (a = [0 : 180 / mesh_n * 2 : 179]) rotate([0, 0, a]) rotate([90, 0, 0])
+            rotate_extrude() translate([sphere_r, 0]) circle(d = 10);
+        for (lat = [-60 : 30 : 60]) translate([0, 0, sphere_r * sin(lat)])
+            rotate_extrude() translate([sphere_r * cos(lat), 0]) circle(d = 10);
+    }
+}
+module skid() {
+    // бампер-полоз UHMWPE по кромке нижнего среза
+    color("white") translate([0, 0, skid_tube_d/2]) rotate_extrude() translate([cap_r, 0]) circle(d = skid_tube_d);
+}
+// ---------- Кардан: 2 кольца, ядро не вращается вместе со сферой ----------
+module gimbal() {
+    color("goldenrod") translate([0, 0, core_z]) {
+        rotate([90, 0, 0]) rotate_extrude() translate([sphere_r - 40, 0]) circle(d = 16);
+        rotate([90, 0, 90]) rotate_extrude() translate([sphere_r - 75, 0]) circle(d = 16);
+    }
+}
+// ---------- Ядро ----------
+module hub() { color("steelblue") translate([0, 0, core_z - hub_h/2]) cylinder(d = hub_d, h = hub_h); }
+module plane1_lift() {     // плоскость 1: горизонтальная несущая
+    for (i = [0 : lift_n - 1]) rotate([0, 0, i * 360 / lift_n]) {
+        color("black") translate([0, 0, core_z]) rotate([0, 90, 0]) cylinder(d = arm_d, h = lift_arm_r);
+        translate([lift_arm_r, 0, core_z]) { motor(motor_d, motor_h); translate([0, 0, motor_h + 8]) prop_disc(lift_prop_d); }
+    }
+}
+module planes2to5_side() { // плоскости 2–5: боковые, наклон side_tilt наружу (полная управляемость 6 DOF)
+    for (i = [0 : side_n - 1]) rotate([0, 0, 45 + i * 360 / side_n]) {
+        color("black") translate([0, 0, core_z - 150]) rotate([0, 90, 0]) cylinder(d = arm_d * .8, h = side_r);
+        translate([side_r, 0, core_z - 150]) rotate([0, side_tilt, 0]) { motor(70, 35); translate([0, 0, 40]) prop_disc(side_prop_d); }
+    }
+}
+// ---------- Чистящий ярус: у нижнего полюса, в улитке, вне потока несущих винтов ----------
+module paddle_rotor() {
+    color("darkslategray") cylinder(d = 50, h = paddle_h);
+    for (k = [0 : paddle_n - 1]) rotate([0, 0, k * 360 / paddle_n]) color("black")
+        linear_extrude(height = paddle_h, twist = paddle_twist, slices = 8)
+            translate([20, -paddle_t/2]) square([cut_prop_d/2 - 20, paddle_t]);
+}
+cutter_r_eff = 230;   // роторы у полюса: внутри конуса тени ядра, воздух несущих идёт мимо
+module cutter_tier() {
+    for (i = [0 : 1]) rotate([0, 0, i * 180]) translate([cutter_r_eff, 0, blade_z]) {
+        paddle_rotor(); translate([0, 0, paddle_h + 4]) motor(cut_motor_d, cut_motor_h);
+    }
+    color("orange", .55) difference() {    // улитка с боковым окном выброса
+        translate([0, 0, blade_z - 10]) cylinder(r = cap_r - 25, h = volute_h);
+        translate([0, 0, blade_z - 10 - eps]) cylinder(r = cap_r - 25 - volute_wall, h = volute_h + 2 * eps);
+        translate([0, 0, blade_z]) rotate([0, 0, -eject_angle/2]) rotate_extrude(angle = eject_angle)
+            translate([cap_r - 45, 0]) square([40, volute_h * .7]);
+    }
+    color("black") cylinder(d = arm_d, h = core_z);   // стойка к ядру
+}
+module tether_mast() { color("red") translate([0, 0, core_z + hub_h/2]) cylinder(d = tether_mast_d, h = sphere_r + tether_mast_h - hub_h/2); }
+
+module assembly() { outer_sphere(); gimbal(); hub(); plane1_lift(); planes2to5_side(); cutter_tier(); tether_mast(); }
+assembly();
+echo(str("D сферы, мм: ", 2 * sphere_r, "; зазор лопатки до кровли, мм: ", blade_z));
+echo(str("Окружная скорость лопатки, м/с: ", PI * cut_prop_d / 1000 * cut_rpm / 60));

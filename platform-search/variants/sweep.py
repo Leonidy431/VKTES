@@ -37,6 +37,11 @@ RISK = {"BLOW": .15, "PLOW": .35, "TOW_SLED": .5, "THERMAL": .45, "SPRAY": .3, "
         "EDF_JET": .4, "BRUSH": .35, "HYBRID": .4, "CAGE_MILL": .2}
 
 
+WEIGHTS = (0.35, 0.30, 0.20, 0.15)  # производительность, безопасность, архитектура, проверяемость
+if "--weights" in sys.argv:
+    WEIGHTS = tuple(float(x) for x in sys.argv[sys.argv.index("--weights") + 1].split(","))
+
+
 def P_kw(T, a):
     return a["p15"] * (T / 50.0) ** 1.5
 
@@ -189,7 +194,7 @@ def score_variant(v, a):
     cx = MECH_BASE[mech] + POWER[pw][2] + (1 if n == 4 else 1.5 if n == 6 else 2)
     arch = max(0.0, 1 - cx / 12)
     verif = VERIF[mech]
-    tot = 0.35 * perf + 0.30 * safety + 0.20 * arch + 0.15 * verif
+    tot = WEIGHTS[0] * perf + WEIGHTS[1] * safety + WEIGHTS[2] * arch + WEIGHTS[3] * verif
     if perf == 0:
         tot = 0.0
     return tot, perf, safety, arch, verif, det
@@ -226,7 +231,8 @@ if __name__ == "__main__":
         top1[res[0][0]] = top1.get(res[0][0], 0) + 1
         for r in res[:10]:
             top10[r[0]] = top10.get(r[0], 0) + 1
-    with open("variants_888.csv", "w", newline="", encoding="utf-8") as f:
+    out_csv = "variants_888.csv" if WEIGHTS == (0.35, 0.30, 0.20, 0.15) else "variants_888_w%s.csv" % "-".join(str(w) for w in WEIGHTS)
+    with open(out_csv, "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
         w.writerow(["rank", "mechanism", "rotors", "Tmax_kgf", "power", "geom_idx", "geom_value", "score",
                     "perf", "safety", "architecture", "verifiability", "rate_powder_m2h", "rate_settled_m2h",

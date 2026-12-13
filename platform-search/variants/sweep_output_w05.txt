@@ -1,0 +1,23 @@
+variants 996 feasible(score>0) 620
+CAGE_MILL   n=108 feasible= 54 best=0.638
+PLOW        n=108 feasible= 90 best=0.613
+BRUSH       n=108 feasible=108 best=0.570
+BLOW        n=108 feasible= 63 best=0.560
+TOW_SLED    n=108 feasible= 90 best=0.547
+HYBRID      n= 24 feasible= 20 best=0.545
+EDF_JET     n=108 feasible= 36 best=0.467
+SWARM_BLOW  n=108 feasible= 15 best=0.455
+SPRAY       n=108 feasible= 90 best=0.383
+THERMAL     n=108 feasible= 54 best=0.283
+TOP10 base:
+('CAGE_MILL', 4, 20, 'TETHER_12KW', 0) 0.638 MC top10 share 0.38
+('CAGE_MILL', 4, 20, 'TETHER_12KW', 1) 0.638 MC top10 share 0.36
+('CAGE_MILL', 4, 20, 'TETHER_12KW', 2) 0.638 MC top10 share 0.34
+('CAGE_MILL', 4, 35, 'TETHER_12KW', 0) 0.635 MC top10 share 0.28
+('CAGE_MILL', 4, 35, 'TETHER_12KW', 1) 0.626 MC top10 share 0.24
+('CAGE_MILL', 6, 20, 'TETHER_12KW', 0) 0.625 MC top10 share 0.22
+('CAGE_MILL', 6, 20, 'TETHER_12KW', 1) 0.625 MC top10 share 0.19
+('CAGE_MILL', 6, 20, 'TETHER_12KW', 2) 0.625 MC top10 share 0.12
+('CAGE_MILL', 6, 35, 'TETHER_12KW', 0) 0.622 MC top10 share 0.05
+('CAGE_MILL', 4, 35, 'TETHER_12KW', 2) 0.617 MC top10 share 0.21
+MC top1 winners: [(('PLOW', 4, 50, 'BATTERY', 0), 75), (('CAGE_MILL', 4, 20, 'TETHER_12KW', 0), 74), (('TOW_SLED', 4, 70, 'BATTERY', 0), 52), (('EDF_JET', 4, 70, 'BATTERY', 0), 46), (('PLOW', 4, 35, 'BATTERY', 0), 37)]
