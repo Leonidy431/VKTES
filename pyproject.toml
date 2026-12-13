@@ -1,3 +1,16 @@
+[project]
+name = "boreas-blueos"
+version = "0.2.1"
+description = "BlueOS: управление привязным дроном-снегоуборщиком Борей"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest", "pytest-cov", "ruff", "mypy"]
+
+[tool.setuptools]
+packages = ["blueos"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 markers = [

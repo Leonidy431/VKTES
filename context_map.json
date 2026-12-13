@@ -11,11 +11,17 @@
       "role": "Все константы проекта. Не содержит логики.",
       "imports": [],
       "imported_by": [
-        "blueos/perception.py", "blueos/planner.py", "blueos/power_manager.py",
-        "blueos/mavlink_interface.py", "blueos/tilt_controller.py",
-        "blueos/burst_vibrator.py", "blueos/safety_monitor.py",
-        "blueos/backup_power.py", "blueos/thermal_analyzer.py",
-        "blueos/hover_blow.py", "blueos/main.py"
+        "blueos/backup_power.py",
+        "blueos/burst_vibrator.py",
+        "blueos/hover_blow.py",
+        "blueos/main.py",
+        "blueos/mavlink_interface.py",
+        "blueos/perception.py",
+        "blueos/planner.py",
+        "blueos/power_manager.py",
+        "blueos/safety_monitor.py",
+        "blueos/thermal_analyzer.py",
+        "blueos/tilt_controller.py"
       ],
       "test_file": null,
       "note": "Изменение любой константы здесь потенциально влияет на 11 модулей и main.py. См. CLAUDE.md 'Key constants'."
@@ -23,87 +29,145 @@
     "blueos/utils.py": {
       "role": "Общие геометрические функции (point_in_polygon, in_obstacle_zone, polygon_area, polygon_centroid, bounding_box).",
       "imports": [],
-      "imported_by": ["blueos/hover_blow.py"],
+      "imported_by": [
+        "blueos/hover_blow.py",
+        "blueos/perception.py"
+      ],
       "test_file": "tests/test_utils.py",
-      "note": "perception.py и planner.py содержат СВОИ КОПИИ point_in_polygon-подобной логики внутри RoofBoundary — не мигрированы на utils.py. Известное расхождение, см. CLAUDE.md known issues."
+      "note": "Общие геометрические функции. perception.py (distance_to_polygon_boundary) и hover_blow.py её используют; planner.py и RoofBoundary.contains()/area() ещё нет (BACKLOG B-2)."
     },
     "blueos/state_machine.py": {
       "role": "FSM с 7 состояниями (IDLE/SURVEY/TRANSIT/BULLDOZER/HOVER_BLOW/RETREAT/EMERGENCY).",
       "imports": [],
-      "imported_by": ["blueos/main.py"],
+      "imported_by": [
+        "blueos/main.py"
+      ],
       "test_file": "tests/test_state_machine.py",
       "note": "TRANSITIONS — единственный источник истины о допустимых переходах. Любой новый sm.transition_to() вызов в main.py должен быть сверен с этим словарём, иначе переход тихо провалится (return False) и оставит контроллер в текущем состоянии навсегда."
     },
     "blueos/perception.py": {
       "role": "LiDAR/камера → RoofBoundary, Obstacle[], SnowLayer[].",
-      "imports": ["blueos/config.py"],
-      "imported_by": ["blueos/planner.py", "blueos/main.py"],
+      "imports": [
+        "blueos/config.py",
+        "blueos/utils.py"
+      ],
+      "imported_by": [
+        "blueos/main.py",
+        "blueos/planner.py"
+      ],
       "test_file": "tests/test_perception.py"
     },
     "blueos/planner.py": {
       "role": "Boustrophedon-планировщик дорожек очистки.",
-      "imports": ["blueos/config.py", "blueos/perception.py"],
-      "imported_by": ["blueos/main.py"],
+      "imports": [
+        "blueos/config.py",
+        "blueos/perception.py"
+      ],
+      "imported_by": [
+        "blueos/main.py"
+      ],
       "test_file": "tests/test_planner.py"
     },
     "blueos/power_manager.py": {
       "role": "Заряд/разряд наземной суперконденсаторной станции.",
-      "imports": ["blueos/config.py"],
-      "imported_by": ["blueos/main.py"],
+      "imports": [
+        "blueos/config.py"
+      ],
+      "imported_by": [
+        "blueos/main.py"
+      ],
       "test_file": "tests/test_power_manager.py"
     },
     "blueos/mavlink_interface.py": {
       "role": "Обёртка MAVLink/ArduPilot (заглушка для pymavlink/dronekit).",
-      "imports": ["blueos/config.py"],
-      "imported_by": ["blueos/main.py"],
+      "imports": [
+        "blueos/config.py"
+      ],
+      "imported_by": [
+        "blueos/main.py"
+      ],
       "test_file": "tests/test_mavlink_interface.py"
     },
     "blueos/tilt_controller.py": {
       "role": "Угол наклона рамы 0-30°, SnowType enum (используется и тепловизором).",
-      "imports": ["blueos/config.py"],
-      "imported_by": ["blueos/thermal_analyzer.py", "blueos/main.py"],
+      "imports": [
+        "blueos/config.py"
+      ],
+      "imported_by": [
+        "blueos/main.py",
+        "blueos/thermal_analyzer.py"
+      ],
       "test_file": "tests/test_tilt_controller.py",
       "note": "SnowType определён здесь, а не в отдельном общем модуле — thermal_analyzer.py импортирует его отсюда. Изменение SnowType здесь ломает оба модуля."
     },
     "blueos/burst_vibrator.py": {
       "role": "Импульсный режим тяги (CONTINUOUS/PULSED/HAMMER/RAMP).",
-      "imports": ["blueos/config.py"],
-      "imported_by": ["blueos/main.py"],
+      "imports": [
+        "blueos/config.py"
+      ],
+      "imported_by": [
+        "blueos/main.py"
+      ],
       "test_file": "tests/test_burst_vibrator.py"
     },
     "blueos/safety_monitor.py": {
       "role": "GFCI/IMD/AFCI/Power Dump — 400В электробезопасность, 20Гц.",
-      "imports": ["blueos/config.py"],
-      "imported_by": ["blueos/main.py"],
+      "imports": [
+        "blueos/config.py"
+      ],
+      "imported_by": [
+        "blueos/main.py"
+      ],
       "test_file": "tests/test_safety_monitor.py",
       "note": "SAFETY-CRITICAL. См. CLAUDE.md 'Critical safety rules' перед любым изменением."
     },
     "blueos/backup_power.py": {
       "role": "Резервное питание LiPo/SUPERCAP/HYBRID при обрыве кабеля.",
-      "imports": ["blueos/config.py"],
-      "imported_by": ["blueos/main.py"],
+      "imports": [
+        "blueos/config.py"
+      ],
+      "imported_by": [
+        "blueos/main.py"
+      ],
       "test_file": "tests/test_backup_power.py"
     },
     "blueos/thermal_analyzer.py": {
       "role": "FLIR Lepton 3.5 + Hailo-8L классификация снега и скрытых препятствий.",
-      "imports": ["blueos/config.py", "blueos/tilt_controller.py"],
-      "imported_by": ["blueos/main.py"],
+      "imports": [
+        "blueos/config.py",
+        "blueos/tilt_controller.py"
+      ],
+      "imported_by": [
+        "blueos/main.py"
+      ],
       "test_file": "tests/test_thermal_analyzer.py"
     },
     "blueos/hover_blow.py": {
       "role": "Режим обдува снега зависанием (без контакта с крышей).",
-      "imports": ["blueos/config.py", "blueos/utils.py"],
-      "imported_by": ["blueos/main.py"],
+      "imports": [
+        "blueos/config.py",
+        "blueos/utils.py"
+      ],
+      "imported_by": [
+        "blueos/main.py"
+      ],
       "test_file": "tests/test_hover_blow.py"
     },
     "blueos/main.py": {
       "role": "BoreasController — оркестрация всех 11 модулей, главный цикл, CLI.",
       "imports": [
-        "blueos/config.py", "blueos/state_machine.py", "blueos/power_manager.py",
-        "blueos/perception.py", "blueos/planner.py", "blueos/mavlink_interface.py",
-        "blueos/tilt_controller.py", "blueos/burst_vibrator.py",
-        "blueos/safety_monitor.py", "blueos/thermal_analyzer.py",
-        "blueos/backup_power.py", "blueos/hover_blow.py"
+        "blueos/config.py",
+        "blueos/state_machine.py",
+        "blueos/power_manager.py",
+        "blueos/perception.py",
+        "blueos/planner.py",
+        "blueos/mavlink_interface.py",
+        "blueos/tilt_controller.py",
+        "blueos/burst_vibrator.py",
+        "blueos/safety_monitor.py",
+        "blueos/thermal_analyzer.py",
+        "blueos/backup_power.py",
+        "blueos/hover_blow.py"
       ],
       "imported_by": [],
       "test_file": "tests/test_main.py",

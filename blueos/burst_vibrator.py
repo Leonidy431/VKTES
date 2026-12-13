@@ -52,6 +52,7 @@ class BurstVibrator:
         self._pulse_count: int = 0
         self._total_pulses: int = 0
         self._ramp_progress: float = 0.0
+        self._post_ramp_mode = BurstMode.PULSED
 
         # Параметры текущего режима
         self._on_duration: float = config.BURST_PULSE_ON_SEC
@@ -70,6 +71,18 @@ class BurstVibrator:
     @property
     def pulse_count(self) -> int:
         return self._total_pulses
+
+    @property
+    def post_ramp_mode(self) -> BurstMode:
+        return self._post_ramp_mode
+
+    def set_post_ramp_mode(self, mode: BurstMode) -> None:
+        """Режим, в который перейдёт RAMP по завершении разгона (BACKLOG B-1).
+
+        RAMP как целевой режим недопустим (был бы бесконечный разгон) —
+        в этом случае используется PULSED.
+        """
+        self._post_ramp_mode = BurstMode.PULSED if mode == BurstMode.RAMP else mode
 
     def set_mode(self, mode: BurstMode) -> None:
         """Установить режим импульсов."""
@@ -177,8 +190,8 @@ class BurstVibrator:
         )
 
         if self._ramp_progress >= 1.0 and self._mode == BurstMode.RAMP:
-            logger.info("RAMP завершён → переключение на PULSED")
-            self.set_mode(BurstMode.PULSED)
+            logger.info("RAMP завершён → переключение на %s", self._post_ramp_mode.value)
+            self.set_mode(self._post_ramp_mode)
 
         return throttle
 

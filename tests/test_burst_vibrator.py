@@ -188,3 +188,20 @@ def test_reset_clears_counters(bv):
 ])
 def test_recommend_mode(bv, snow_type, depth, expected):
     assert bv.recommend_mode(snow_type, depth) == expected
+
+
+def test_post_ramp_mode_default_is_pulsed(bv):
+    assert bv.post_ramp_mode == BurstMode.PULSED
+
+
+def test_ramp_completes_into_hammer_when_requested(bv):
+    bv.set_mode(BurstMode.RAMP)
+    bv.set_post_ramp_mode(BurstMode.HAMMER)
+    bv._cycle_start = time.monotonic() - 3.5
+    bv.get_throttle()
+    assert bv.mode == BurstMode.HAMMER
+
+
+def test_post_ramp_mode_ramp_falls_back_to_pulsed(bv):
+    bv.set_post_ramp_mode(BurstMode.RAMP)
+    assert bv.post_ramp_mode == BurstMode.PULSED

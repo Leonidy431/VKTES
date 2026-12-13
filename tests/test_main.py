@@ -746,3 +746,24 @@ def test_main_cli_custom_connection_and_log_level(monkeypatch):
     monkeypatch.setattr("blueos.main.BoreasController.start", lambda self: None)
     monkeypatch.setattr(main_module.signal, "signal", lambda sig, handler: None)
     main_module.main()
+
+
+@pytest.mark.parametrize(
+    ("snow", "depth", "expected"),
+    [
+        (SnowType.SETTLED, 100.0, BurstMode.PULSED),
+        (SnowType.WET, 100.0, BurstMode.HAMMER),
+        (SnowType.POWDER, 50.0, BurstMode.CONTINUOUS),
+    ],
+)
+def test_bulldozer_applies_recommended_burst_mode_after_ramp(ctrl, snow, depth, expected):
+    """B-1: рекомендация recommend_mode() применяется после разгона RAMP."""
+    force_state(ctrl, State.BULLDOZER)
+    ctrl._current_snow_type = snow
+    ctrl._current_snow_depth_mm = depth
+    ctrl._tick_bulldozer()
+    assert ctrl.burst.mode == BurstMode.RAMP
+    assert ctrl.burst.post_ramp_mode == expected
+    ctrl.burst._cycle_start -= 4.0
+    ctrl.burst.get_throttle()
+    assert ctrl.burst.mode == expected

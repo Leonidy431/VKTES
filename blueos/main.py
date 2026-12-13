@@ -439,15 +439,14 @@ class BoreasController:
             self.tilt.set_snow_type(self._current_snow_type)
 
             # Выбрать режим импульсов
-            # TODO(backlog): _burst_mode вычисляется, но не применяется — RAMP
-            # всегда переключается на PULSED (см. BurstVibrator._compute_ramp),
-            # поэтому HAMMER для WET/ICE сейчас недостижим через этот путь.
-            # См. BACKLOG.md.
-            _burst_mode = self.burst.recommend_mode(
+            # B-1: рекомендованный режим применяется после завершения разгона RAMP,
+            # иначе HAMMER (WET/ICE) был бы недостижим.
+            burst_mode = self.burst.recommend_mode(
                 self._current_snow_type.value,
                 self._current_snow_depth_mm,
             )
             self.burst.set_mode(BurstMode.RAMP)  # Всегда начинаем с RAMP
+            self.burst.set_post_ramp_mode(burst_mode)
             self.burst.reset()
 
             # Проверка: справится ли дрон? BLIND SPOTS BS-22 — раньше система
