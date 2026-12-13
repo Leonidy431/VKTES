@@ -17,6 +17,7 @@
 | Clearpath Warthog | гусеничный UGV | Стенд для измерения сопротивления снега отвалом 1.2 м (масса позволяет); не аналог дрона | масса 280 кг, полная 590 кг, нагрузка 272 кг, -20…+40 °C (брошюра), 18 км/ч, IP65/IP67 (источники расходятся) | [Брошюра](https://www.generationrobots.com/media/Warthog_OverviewBrochure.pdf), [Datasheet](https://www.generationrobots.com/media/Warthog_DataSheet.pdf) |
 | Freefly Alta X / Gen2 | тяжёлый мультикоптер | Ориентир по лётной динамике и запасу тяги | нагрузка до 35 lb (15.9 кг) при тяга/вес 2:1, пустой 10.4 кг, Gen2: -20…+50 °C, IP43 | [B&H](https://www.bhphotovideo.com/c/product/1509407-REG/freefly_950_00100_alta_x_drone.html), [Freefly docs](https://docs.freeflysystems.com/alta-x-gen2/specs/tech-specs) |
 | Elistair Orion HL | привязной дрон | Ориентир по привязной схеме и кабелю | нагрузка 4 кг на 90 м или 5 кг на 50 м, до 50 ч | [Military Aerospace](https://www.militaryaerospace.com/uncrewed/article/14292215/unmanned-tethered-variable-height-antennas), [Elistair](https://elistair.com/wp-content/uploads/2021/02/ORION_2_Leaflet.pdf) |
+| DJI Agras T50 | тяжёлый мультикоптер (агро) | Ориентир по тяге и грузоподъёмности при сопоставимой схеме | рама 39.9 кг без АКБ, 52 кг с АКБ; диагональ 2200 мм; нагрузка 40 кг (распыление) / 50 кг (разбрасывание) по данным ритейла; взлётная масса 92/103 кг по DJI (на маркетплейсе 110/120 кг, расходится); диаметр винта, тяга, рабочая температура н/д | [DJI](https://ag.dji.com/t50/specs) |
 | Mammotion Luba 2 AWD, Husqvarna 550 EPOS, Segway Navimow X3 | колёсные газонокосилки | Только для проверки тяги на уклоне и навигации. Для снега непригодны (ширина реза 0.24 м) | уклон: Luba до 80% (~38°), Husqvarna 45% (по данным производителя), Navimow ~50%; масса 15.7–19.9 кг | [Husqvarna](https://www.husqvarna.com/us/robotic-lawn-mowers/automower-550epos/), [Navimow](https://navimow.segway.com/pages/navimow-x3-specs), [TurboVS](https://www.turbovs.com/review/mammotion-luba-2-awd-3000hx-83183) |
 
 ## Какие параметры матрицы реально проверяемы
@@ -33,6 +34,8 @@
 | ЭМИ кабеля, дрейф за 8 ч, поведение в метели | **нет** | нужны собственные замеры |
 
 ## Выводы и ограничения
+
+0. Защита от влаги (IP) не является критерием отбора (решение оператора, 2026-12-13): тяжёлые дроны с IP ниже IP43 допустимы.
 
 1. Ни у одной платформы не найдено опубликованного усилия толкания снега. Калибровать `SNOW_RESISTANCE_*` по
    этим данным нельзя; нужен замер на Warthog-подобном стенде с отвалом 1.2 м.
