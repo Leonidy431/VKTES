@@ -1,6 +1,5 @@
 """Тесты PlannerModule — генерация boustrophedon-маршрутов очистки."""
 
-
 import pytest
 
 from blueos.perception import Obstacle, PerceptionModule, RoofBoundary
@@ -24,6 +23,7 @@ def planner(perception):
 # ---------------------------------------------------------------------------
 # Dataclasses
 # ---------------------------------------------------------------------------
+
 
 def test_waypoint_defaults():
     wp = Waypoint(x=1.0, y=2.0)
@@ -50,6 +50,7 @@ def test_cleaning_plan_lane_count():
 # ---------------------------------------------------------------------------
 # generate_plan
 # ---------------------------------------------------------------------------
+
 
 def test_generate_plan_invalid_roof():
     p = PerceptionModule()  # empty roof
@@ -85,6 +86,7 @@ def test_generate_plan_with_obstacles_blocks_some_lanes(perception):
 # get_next_lane
 # ---------------------------------------------------------------------------
 
+
 def test_get_next_lane_no_plan(planner):
     assert planner.get_next_lane(0) is None
 
@@ -106,6 +108,7 @@ def test_get_next_lane_out_of_range(planner):
 # _find_best_push_direction
 # ---------------------------------------------------------------------------
 
+
 def test_find_best_push_direction_empty_vertices(planner):
     empty_roof = RoofBoundary(vertices=[])
     angle = planner._find_best_push_direction(empty_roof)
@@ -122,10 +125,14 @@ def test_find_best_push_direction_square(planner):
 # _generate_boustrophedon_lanes
 # ---------------------------------------------------------------------------
 
+
 def test_generate_lanes_empty_roof_vertices(planner):
     empty_roof = RoofBoundary(vertices=[])
     lanes = planner._generate_boustrophedon_lanes(
-        roof=empty_roof, obstacles=[], lane_width=1.0, push_direction=0.0,
+        roof=empty_roof,
+        obstacles=[],
+        lane_width=1.0,
+        push_direction=0.0,
     )
     assert lanes == []
 
@@ -133,6 +140,9 @@ def test_generate_lanes_empty_roof_vertices(planner):
 def test_generate_lanes_alternating_direction(planner):
     roof = RoofBoundary(vertices=SQUARE)
     lanes = planner._generate_boustrophedon_lanes(
-        roof=roof, obstacles=[], lane_width=1.1, push_direction=0.0,
+        roof=roof,
+        obstacles=[],
+        lane_width=1.1,
+        push_direction=0.0,
     )
     assert len(lanes) > 1

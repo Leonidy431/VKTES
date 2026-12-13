@@ -24,6 +24,7 @@ def uniform_frame(rows, cols, value):
 # Initial state / initialize
 # ---------------------------------------------------------------------------
 
+
 def test_initial_not_ready(analyzer):
     assert analyzer.is_ready is False
 
@@ -41,6 +42,7 @@ def test_initialize_sets_ready(analyzer):
 # ---------------------------------------------------------------------------
 # process_frame — no thermal_frame (default stub region)
 # ---------------------------------------------------------------------------
+
 
 def test_process_frame_no_thermal_frame_powder(analyzer):
     assessment = analyzer.process_frame(lidar_depth_mm=50.0, ambient_temp_c=-10.0)
@@ -60,9 +62,12 @@ def test_process_frame_no_thermal_frame_deep_snow_bulldozer(analyzer):
 # process_frame — logging every 50 frames
 # ---------------------------------------------------------------------------
 
+
 def test_process_frame_with_real_thermal_frame_stores_map(analyzer):
     frame = uniform_frame(4, 4, -8.0)
-    assessment = analyzer.process_frame(thermal_frame=frame, lidar_depth_mm=50.0, ambient_temp_c=-10.0)
+    assessment = analyzer.process_frame(
+        thermal_frame=frame, lidar_depth_mm=50.0, ambient_temp_c=-10.0
+    )
     assert analyzer._thermal_map == frame
     assert isinstance(assessment, SnowAssessment)
 
@@ -76,6 +81,7 @@ def test_process_frame_logs_every_50(analyzer):
 # ---------------------------------------------------------------------------
 # _segment_thermal_map
 # ---------------------------------------------------------------------------
+
 
 def test_segment_no_frame_returns_default_region(analyzer):
     regions = analyzer._segment_thermal_map(None)
@@ -108,50 +114,58 @@ def test_segment_with_frame_no_rows_no_temps():
 # _classify_region
 # ---------------------------------------------------------------------------
 
+
 def test_classify_powder(analyzer):
-    region = ThermalRegion(label="r", center_x=0, center_y=0, area_m2=1.0,
-                            mean_temp_c=-8.0, std_temp_c=1.0)
+    region = ThermalRegion(
+        label="r", center_x=0, center_y=0, area_m2=1.0, mean_temp_c=-8.0, std_temp_c=1.0
+    )
     assert analyzer._classify_region(region) == SnowType.POWDER
     assert region.confidence == pytest.approx(0.9)
 
 
 def test_classify_ice(analyzer):
-    region = ThermalRegion(label="r", center_x=0, center_y=0, area_m2=1.0,
-                            mean_temp_c=-1.0, std_temp_c=0.1)
+    region = ThermalRegion(
+        label="r", center_x=0, center_y=0, area_m2=1.0, mean_temp_c=-1.0, std_temp_c=0.1
+    )
     assert analyzer._classify_region(region) == SnowType.ICE
     assert region.confidence == pytest.approx(0.85)
 
 
 def test_classify_wet(analyzer):
-    region = ThermalRegion(label="r", center_x=0, center_y=0, area_m2=1.0,
-                            mean_temp_c=-0.5, std_temp_c=1.5)
+    region = ThermalRegion(
+        label="r", center_x=0, center_y=0, area_m2=1.0, mean_temp_c=-0.5, std_temp_c=1.5
+    )
     assert analyzer._classify_region(region) == SnowType.WET
     assert region.confidence == pytest.approx(0.8)
 
 
 def test_classify_unknown_too_warm(analyzer):
-    region = ThermalRegion(label="r", center_x=0, center_y=0, area_m2=1.0,
-                            mean_temp_c=10.0, std_temp_c=1.0)
+    region = ThermalRegion(
+        label="r", center_x=0, center_y=0, area_m2=1.0, mean_temp_c=10.0, std_temp_c=1.0
+    )
     assert analyzer._classify_region(region) == SnowType.UNKNOWN
     assert region.confidence == pytest.approx(0.5)
 
 
 def test_classify_unknown_too_cold_high_std(analyzer):
-    region = ThermalRegion(label="r", center_x=0, center_y=0, area_m2=1.0,
-                            mean_temp_c=-20.0, std_temp_c=5.0)
+    region = ThermalRegion(
+        label="r", center_x=0, center_y=0, area_m2=1.0, mean_temp_c=-20.0, std_temp_c=5.0
+    )
     assert analyzer._classify_region(region) == SnowType.UNKNOWN
 
 
 def test_classify_powder_std_too_high_falls_to_unknown(analyzer):
     # In fresh range but std >= 2.0, and not in wet range → UNKNOWN
-    region = ThermalRegion(label="r", center_x=0, center_y=0, area_m2=1.0,
-                            mean_temp_c=-8.0, std_temp_c=5.0)
+    region = ThermalRegion(
+        label="r", center_x=0, center_y=0, area_m2=1.0, mean_temp_c=-8.0, std_temp_c=5.0
+    )
     assert analyzer._classify_region(region) == SnowType.UNKNOWN
 
 
 # ---------------------------------------------------------------------------
 # _detect_hidden_obstacles
 # ---------------------------------------------------------------------------
+
 
 def test_detect_hidden_obstacles_no_frame(analyzer):
     assert analyzer._detect_hidden_obstacles(None, -10.0) == []
@@ -164,8 +178,8 @@ def test_detect_hidden_obstacles_zero_cols(analyzer):
 def test_detect_hidden_obstacles_finds_vent_and_pipe(analyzer):
     rows, cols = 8, 8
     frame = uniform_frame(rows, cols, -10.0)
-    frame[0][0] = 5.0     # large delta → vent
-    frame[4][4] = -3.0    # medium delta → pipe
+    frame[0][0] = 5.0  # large delta → vent
+    frame[4][4] = -3.0  # medium delta → pipe
     obstacles = analyzer._detect_hidden_obstacles(frame, -10.0)
     types = {o.obstacle_type for o in obstacles}
     assert "vent" in types
@@ -182,16 +196,31 @@ def test_detect_hidden_obstacles_none_found(analyzer):
 # _get_dominant_type
 # ---------------------------------------------------------------------------
 
+
 def test_dominant_type_empty_regions(analyzer):
     assert analyzer._get_dominant_type([]) == SnowType.UNKNOWN
 
 
 def test_dominant_type_picks_largest_area(analyzer):
     regions = [
-        ThermalRegion(label="a", center_x=0, center_y=0, area_m2=10.0,
-                      mean_temp_c=-8, std_temp_c=1, snow_type=SnowType.POWDER),
-        ThermalRegion(label="b", center_x=0, center_y=0, area_m2=50.0,
-                      mean_temp_c=-1, std_temp_c=1.5, snow_type=SnowType.WET),
+        ThermalRegion(
+            label="a",
+            center_x=0,
+            center_y=0,
+            area_m2=10.0,
+            mean_temp_c=-8,
+            std_temp_c=1,
+            snow_type=SnowType.POWDER,
+        ),
+        ThermalRegion(
+            label="b",
+            center_x=0,
+            center_y=0,
+            area_m2=50.0,
+            mean_temp_c=-1,
+            std_temp_c=1.5,
+            snow_type=SnowType.WET,
+        ),
     ]
     assert analyzer._get_dominant_type(regions) == SnowType.WET
 
@@ -199,6 +228,7 @@ def test_dominant_type_picks_largest_area(analyzer):
 # ---------------------------------------------------------------------------
 # _estimate_density
 # ---------------------------------------------------------------------------
+
 
 @pytest.mark.parametrize("snow_type", list(SnowType))
 def test_estimate_density_base_values(snow_type):
@@ -222,24 +252,46 @@ def test_estimate_density_very_cold_decreases(analyzer):
 # _estimate_coverage
 # ---------------------------------------------------------------------------
 
+
 def test_coverage_empty_regions(analyzer):
     assert ThermalAnalyzer._estimate_coverage([]) == 0.0
 
 
 def test_coverage_all_snow(analyzer):
     regions = [
-        ThermalRegion(label="a", center_x=0, center_y=0, area_m2=50.0,
-                      mean_temp_c=-8, std_temp_c=1, snow_type=SnowType.POWDER),
+        ThermalRegion(
+            label="a",
+            center_x=0,
+            center_y=0,
+            area_m2=50.0,
+            mean_temp_c=-8,
+            std_temp_c=1,
+            snow_type=SnowType.POWDER,
+        ),
     ]
     assert ThermalAnalyzer._estimate_coverage(regions) == pytest.approx(100.0)
 
 
 def test_coverage_partial(analyzer):
     regions = [
-        ThermalRegion(label="a", center_x=0, center_y=0, area_m2=50.0,
-                      mean_temp_c=-8, std_temp_c=1, snow_type=SnowType.POWDER),
-        ThermalRegion(label="b", center_x=0, center_y=0, area_m2=50.0,
-                      mean_temp_c=10, std_temp_c=1, snow_type=SnowType.UNKNOWN),
+        ThermalRegion(
+            label="a",
+            center_x=0,
+            center_y=0,
+            area_m2=50.0,
+            mean_temp_c=-8,
+            std_temp_c=1,
+            snow_type=SnowType.POWDER,
+        ),
+        ThermalRegion(
+            label="b",
+            center_x=0,
+            center_y=0,
+            area_m2=50.0,
+            mean_temp_c=10,
+            std_temp_c=1,
+            snow_type=SnowType.UNKNOWN,
+        ),
     ]
     assert ThermalAnalyzer._estimate_coverage(regions) == pytest.approx(50.0)
 
@@ -247,6 +299,7 @@ def test_coverage_partial(analyzer):
 # ---------------------------------------------------------------------------
 # _recommend_strategy
 # ---------------------------------------------------------------------------
+
 
 def test_strategy_powder_shallow():
     mode, tilt = ThermalAnalyzer._recommend_strategy(SnowType.POWDER, 100.0, 100.0)
@@ -292,6 +345,7 @@ def test_strategy_unknown_default():
 # ---------------------------------------------------------------------------
 # HiddenObstacle dataclass default
 # ---------------------------------------------------------------------------
+
 
 def test_hidden_obstacle_default_confidence():
     obs = HiddenObstacle(x=1.0, y=2.0, radius=0.5, obstacle_type="pipe", delta_temp_c=6.0)

@@ -1,0 +1,23 @@
+variants 996 feasible(score>0) 620
+PLOW        n=108 feasible= 90 best=0.629
+BLOW        n=108 feasible= 63 best=0.605
+CAGE_MILL   n=108 feasible= 54 best=0.583
+BRUSH       n=108 feasible=108 best=0.569
+HYBRID      n= 24 feasible= 20 best=0.543
+TOW_SLED    n=108 feasible= 90 best=0.538
+EDF_JET     n=108 feasible= 36 best=0.482
+SWARM_BLOW  n=108 feasible= 15 best=0.472
+SPRAY       n=108 feasible= 90 best=0.397
+THERMAL     n=108 feasible= 54 best=0.356
+TOP10 base:
+('PLOW', 4, 50, 'BATTERY', 0) 0.629 MC top10 share 1.0
+('PLOW', 4, 50, 'BATTERY', 1) 0.629 MC top10 share 0.71
+('PLOW', 4, 70, 'BATTERY', 0) 0.629 MC top10 share 1.0
+('PLOW', 4, 70, 'BATTERY', 1) 0.629 MC top10 share 1.0
+('PLOW', 4, 70, 'BATTERY', 2) 0.629 MC top10 share 0.77
+('PLOW', 6, 50, 'BATTERY', 0) 0.613 MC top10 share 0.82
+('PLOW', 6, 50, 'BATTERY', 1) 0.613 MC top10 share 0.5
+('PLOW', 6, 70, 'BATTERY', 0) 0.613 MC top10 share 0.7
+('PLOW', 6, 70, 'BATTERY', 1) 0.613 MC top10 share 0.57
+('PLOW', 6, 70, 'BATTERY', 2) 0.613 MC top10 share 0.32
+MC top1 winners: [(('PLOW', 4, 50, 'BATTERY', 0), 164), (('PLOW', 4, 35, 'BATTERY', 0), 123), (('PLOW', 4, 70, 'BATTERY', 0), 13)]

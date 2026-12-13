@@ -21,6 +21,7 @@ from blueos.safety_monitor import (
 # Fixtures
 # ---------------------------------------------------------------------------
 
+
 @pytest.fixture
 def monitor():
     """SafetyMonitor с симулированным включённым питанием."""
@@ -59,6 +60,7 @@ def make_telemetry(
 # Normal operation
 # ---------------------------------------------------------------------------
 
+
 @pytest.mark.safety
 def test_normal_telemetry_stays_ok(monitor):
     telemetry = make_telemetry()
@@ -69,6 +71,7 @@ def test_normal_telemetry_stays_ok(monitor):
 # ---------------------------------------------------------------------------
 # GFCI — ток утечки
 # ---------------------------------------------------------------------------
+
 
 @pytest.mark.safety
 def test_gfci_trip_at_30ma(monitor):
@@ -99,6 +102,7 @@ def test_gfci_warning_above_half_threshold(monitor):
 # IMD — сопротивление изоляции
 # ---------------------------------------------------------------------------
 
+
 @pytest.mark.safety
 def test_insulation_failure_below_100kohm(monitor):
     telemetry = make_telemetry(insulation_kohm=50.0)
@@ -127,6 +131,7 @@ def test_insulation_ok_above_500kohm(monitor):
 # ---------------------------------------------------------------------------
 # AFCI — дуговое замыкание
 # ---------------------------------------------------------------------------
+
 
 @pytest.mark.safety
 def test_arc_detection_triggers_shutdown(monitor):
@@ -157,6 +162,7 @@ def test_no_arc_outside_frequency_range(monitor):
 # emergency_shutdown
 # ---------------------------------------------------------------------------
 
+
 @pytest.mark.safety
 def test_emergency_shutdown_sets_shutdown_state(monitor):
     monitor.emergency_shutdown(FaultType.GROUND_FAULT, "Тест")
@@ -183,6 +189,7 @@ def test_reset_fault_requires_ok_conditions(monitor):
 # pre_power_check
 # ---------------------------------------------------------------------------
 
+
 @pytest.mark.safety
 def test_pre_power_check_returns_tuple(monitor):
     ok, message = monitor.pre_power_check()
@@ -193,6 +200,7 @@ def test_pre_power_check_returns_tuple(monitor):
 # ---------------------------------------------------------------------------
 # Тестирование состояний после нескольких обновлений
 # ---------------------------------------------------------------------------
+
 
 @pytest.mark.safety
 def test_multiple_ok_updates_stay_ok(monitor):
@@ -214,6 +222,7 @@ def test_state_does_not_recover_automatically_after_shutdown(monitor):
 # ---------------------------------------------------------------------------
 # _contactor_open (private property + setter)
 # ---------------------------------------------------------------------------
+
 
 @pytest.mark.safety
 def test_contactor_open_getter_reflects_commanded_state():
@@ -245,6 +254,7 @@ def test_contactor_open_setter_false_enables_power():
 # is_power_safe / events properties
 # ---------------------------------------------------------------------------
 
+
 @pytest.mark.safety
 def test_is_power_safe_true_when_ok():
     m = SafetyMonitor()
@@ -268,6 +278,7 @@ def test_events_property_starts_empty():
 # pre_power_check failure path
 # ---------------------------------------------------------------------------
 
+
 @pytest.mark.safety
 def test_pre_power_check_fails_on_missing_ground_rod():
     m = SafetyMonitor()
@@ -289,6 +300,7 @@ def test_pre_power_check_fails_on_tether_break():
 # ---------------------------------------------------------------------------
 # enable_power success path
 # ---------------------------------------------------------------------------
+
 
 @pytest.mark.safety
 def test_enable_power_succeeds_with_clean_telemetry():
@@ -313,6 +325,7 @@ def test_enable_power_fails_with_bad_telemetry():
 # update(): voltage imbalance / overcurrent / tether continuity trips
 # ---------------------------------------------------------------------------
 
+
 @pytest.mark.safety
 def test_update_trips_on_critical_voltage_imbalance(monitor):
     telemetry = make_telemetry(line_voltage_pos=220.0, line_voltage_neg=200.0)
@@ -332,6 +345,7 @@ def test_update_warns_on_moderate_voltage_imbalance(monitor):
 @pytest.mark.safety
 def test_update_trips_on_overcurrent(monitor):
     from blueos import config
+
     telemetry = make_telemetry(line_current_a=config.TETHER_MAX_CURRENT * 2)
     state = monitor.update(telemetry)
     assert state == SafetyState.SHUTDOWN
@@ -363,6 +377,7 @@ def test_update_recovers_to_ok_after_warning_count_expires(monitor):
 # reset_fault
 # ---------------------------------------------------------------------------
 
+
 @pytest.mark.safety
 def test_reset_fault_noop_when_not_shutdown():
     m = SafetyMonitor()
@@ -384,6 +399,7 @@ def test_reset_fault_fails_when_precheck_fails():
 # _check_arc: AFCI disarmed
 # ---------------------------------------------------------------------------
 
+
 @pytest.mark.safety
 def test_check_arc_returns_false_when_disarmed(monitor):
     monitor._afci_armed = False
@@ -394,6 +410,7 @@ def test_check_arc_returns_false_when_disarmed(monitor):
 # ---------------------------------------------------------------------------
 # _set_warning: no-op during SHUTDOWN
 # ---------------------------------------------------------------------------
+
 
 @pytest.mark.safety
 def test_set_warning_noop_during_shutdown():
@@ -409,6 +426,7 @@ def test_set_warning_noop_during_shutdown():
 # _record_event: log trimming beyond 1000 entries
 # ---------------------------------------------------------------------------
 
+
 @pytest.mark.safety
 def test_record_event_trims_log_beyond_1000():
     m = SafetyMonitor()
@@ -421,8 +439,10 @@ def test_record_event_trims_log_beyond_1000():
 # get_voltage_alternatives (module-level function)
 # ---------------------------------------------------------------------------
 
+
 def test_get_voltage_alternatives_structure():
     from blueos.safety_monitor import get_voltage_alternatives
+
     alternatives = get_voltage_alternatives()
     assert len(alternatives) == 4
     voltages = {a["voltage"] for a in alternatives}

@@ -1,0 +1,12 @@
+{
+ "U_m_s": 6.0,
+ "rho": 1.34,
+ "nu": 1.25e-05,
+ "Re_d": 3840.0,
+ "dp_Pa": 11.84,
+ "K_cfd": 0.491,
+ "K_wieghardt_screen": 0.924,
+ "cells": 5662,
+ "iterations": 893,
+ "model": "simpleFoam kOmegaSST 2D, steady RANS"
+}

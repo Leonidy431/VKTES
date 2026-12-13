@@ -24,6 +24,7 @@ def tilt():
 # Начальное состояние
 # ---------------------------------------------------------------------------
 
+
 def test_initial_angle_is_zero(tilt):
     assert tilt.current_angle == pytest.approx(0.0)
 
@@ -35,6 +36,7 @@ def test_target_starts_at_zero(tilt):
 # ---------------------------------------------------------------------------
 # Ограничение скорости: 5°/с
 # ---------------------------------------------------------------------------
+
 
 def test_rate_limit_1s_gives_max_5_deg(tilt):
     tilt.set_target(30.0)
@@ -69,6 +71,7 @@ def test_small_dt_gives_small_change(tilt):
 # Граничные значения
 # ---------------------------------------------------------------------------
 
+
 def test_angle_cannot_exceed_max(tilt):
     tilt.set_target(999.0)
     for _ in range(100):
@@ -94,6 +97,7 @@ def test_target_clamped_to_bounds():
 # Свойства тяги (horizontal_thrust_kgf / vertical_thrust_kgf / can_takeoff)
 # ---------------------------------------------------------------------------
 
+
 def test_horizontal_thrust_kgf_at_zero(tilt):
     assert tilt.horizontal_thrust_kgf == pytest.approx(0.0, abs=0.1)
 
@@ -116,6 +120,7 @@ def test_can_takeoff_false_near_max_angle(tilt):
 # ---------------------------------------------------------------------------
 # Таблица тяги
 # ---------------------------------------------------------------------------
+
 
 def test_thrust_at_zero_angle(tilt):
     h, v = tilt.get_thrust_components(0.0)
@@ -146,6 +151,7 @@ def test_thrust_interpolates_between_table_values(tilt):
 # can_handle_snow
 # ---------------------------------------------------------------------------
 
+
 def test_can_handle_powder_shallow(tilt):
     assert tilt.can_handle_snow(SnowType.POWDER, depth_mm=50) is True
 
@@ -175,6 +181,7 @@ def test_ice_requires_special_handling(tilt):
 # compute_optimal_angle
 # ---------------------------------------------------------------------------
 
+
 def test_compute_optimal_angle_stays_in_bounds(tilt):
     for snow_type in SnowType:
         if snow_type == SnowType.UNKNOWN:
@@ -189,12 +196,8 @@ def test_compute_optimal_angle_stays_in_bounds(tilt):
 
 
 def test_wet_snow_gives_higher_angle_than_powder(tilt):
-    angle_powder = tilt.compute_optimal_angle(
-        SnowType.POWDER, 100, 0.3, 20.0
-    )
-    angle_wet = tilt.compute_optimal_angle(
-        SnowType.WET, 100, 0.3, 20.0
-    )
+    angle_powder = tilt.compute_optimal_angle(SnowType.POWDER, 100, 0.3, 20.0)
+    angle_wet = tilt.compute_optimal_angle(SnowType.WET, 100, 0.3, 20.0)
     assert angle_wet >= angle_powder
 
 
@@ -211,6 +214,7 @@ def test_compute_optimal_angle_stall_boost_applied(tilt):
 # prepare_for_flight
 # ---------------------------------------------------------------------------
 
+
 def test_prepare_for_flight_returns_zero(tilt):
     tilt.set_target(25.0)
     for _ in range(30):
@@ -223,6 +227,7 @@ def test_prepare_for_flight_returns_zero(tilt):
 # ---------------------------------------------------------------------------
 # estimate_resistance
 # ---------------------------------------------------------------------------
+
 
 def test_estimate_resistance_powder(tilt):
     r = tilt.estimate_resistance(SnowType.POWDER, depth_mm=100)

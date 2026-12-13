@@ -23,6 +23,7 @@ import time
 from . import config
 from .backup_power import BackupPowerManager, BackupState
 from .burst_vibrator import BurstMode, BurstVibrator
+from .cage_mill import CageMillController, MillStatus
 from .hover_blow import HoverBlowController
 from .mavlink_interface import MAVLinkInterface
 from .perception import PerceptionModule
@@ -32,6 +33,7 @@ from .safety_monitor import SafetyMonitor, SafetyState, SafetyTelemetry
 from .state_machine import State, StateMachine
 from .thermal_analyzer import ThermalAnalyzer
 from .tilt_controller import SnowType, TiltController
+from .v45_guard import GuardDecision, V45Guard
 
 logger = logging.getLogger("blueos")
 
@@ -75,6 +77,17 @@ class BoreasController:
         self.thermal = ThermalAnalyzer()
         self.backup = BackupPowerManager()
         self.hover_blow = HoverBlowController()
+        self.cage_mill = CageMillController()
+        # Датчики режима CAGE_MILL (заполняются драйверами дальномера и IMU)
+        self.cage_mill_clearance_mm: float = config.CAGE_MILL_MIN_BLADE_CLEARANCE_MM * 2
+        self.cage_mill_vibration_g: float = 0.0
+
+        # v4.5: потолок высоты и закрутка кабеля — решение за оператором, журнал
+        self.v45 = V45Guard()
+        self.target_altitude_m: float = 0.0
+        self.cage_angle_rad: float = 0.0
+        self.cage_rate_request: float = 0.0
+        self.v45_decision: GuardDecision | None = None
 
         # Слушатель переходов состояний
         self.sm.add_listener(self._on_state_change)
@@ -194,7 +207,8 @@ class BoreasController:
         """Проверить электробезопасность. Возвращает True при fault."""
         if self.safety.state == SafetyState.SHUTDOWN:
             logger.critical(
-                "SAFETY SHUTDOWN: %s", self.safety.fault.value,
+                "SAFETY SHUTDOWN: %s",
+                self.safety.fault.value,
             )
             self.sm.force_emergency()
             return True
@@ -246,7 +260,8 @@ class BoreasController:
         if config.GEOFENCE_ENABLED and self.mav.drone.alt_m > config.GEOFENCE_MAX_ALTITUDE_M:
             logger.critical(
                 "GEOFENCE: высота %.1f м > лимита %.1f м — аварийная посадка",
-                self.mav.drone.alt_m, config.GEOFENCE_MAX_ALTITUDE_M,
+                self.mav.drone.alt_m,
+                config.GEOFENCE_MAX_ALTITUDE_M,
             )
             self.sm.force_emergency()
             return True
@@ -256,6 +271,9 @@ class BoreasController:
     def _tick(self) -> None:
         """Выполнить логику текущего состояния."""
         state = self.sm.state
+        self.v45_decision = self.v45.check(
+            self.target_altitude_m, self.cage_angle_rad, self.cage_rate_request
+        )
 
         if state == State.IDLE:
             self._tick_idle()
@@ -267,6 +285,8 @@ class BoreasController:
             self._tick_bulldozer()
         elif state == State.HOVER_BLOW:
             self._tick_hover_blow()
+        elif state == State.CAGE_MILL:
+            self._tick_cage_mill()
         elif state == State.RETREAT:
             self._tick_retreat()
         elif state == State.EMERGENCY:
@@ -326,7 +346,9 @@ class BoreasController:
         # то, что снег действительно рыхлый) — откатываемся на BULLDOZER,
         # устойчивый к ошибке классификации за счёт физического контакта.
         if assessment.regions:
-            mean_confidence = sum(r.confidence for r in assessment.regions) / len(assessment.regions)
+            mean_confidence = sum(r.confidence for r in assessment.regions) / len(
+                assessment.regions
+            )
             if (
                 self._recommended_mode == "HOVER_BLOW"
                 and mean_confidence < config.THERMAL_MIN_CONFIDENCE_FOR_HOVER_BLOW
@@ -334,19 +356,23 @@ class BoreasController:
                 logger.warning(
                     "SURVEY: низкая уверенность классификации (%.2f < %.2f) — "
                     "HOVER_BLOW заменён на BULLDOZER",
-                    mean_confidence, config.THERMAL_MIN_CONFIDENCE_FOR_HOVER_BLOW,
+                    mean_confidence,
+                    config.THERMAL_MIN_CONFIDENCE_FOR_HOVER_BLOW,
                 )
                 self._recommended_mode = "BULLDOZER"
 
         # Передать скрытые препятствия в PerceptionModule
         for hidden in assessment.hidden_obstacles:
             from .perception import Obstacle
-            self.perception._obstacles.append(Obstacle(
-                x=hidden.x,
-                y=hidden.y,
-                radius=hidden.radius + config.OBSTACLE_BUFFER_M,
-                label=hidden.obstacle_type,
-            ))
+
+            self.perception._obstacles.append(
+                Obstacle(
+                    x=hidden.x,
+                    y=hidden.y,
+                    radius=hidden.radius + config.OBSTACLE_BUFFER_M,
+                    label=hidden.obstacle_type,
+                )
+            )
 
         # Генерация плана
         plan = self.planner.generate_plan()
@@ -355,7 +381,8 @@ class BoreasController:
             logger.info(
                 "SURVEY завершён: %d дорожек, ~%.0f мин | "
                 "Снег: %s, глубина ~%.0f мм, рекомендация: %s",
-                plan.lane_count, plan.estimated_total_time_min,
+                plan.lane_count,
+                plan.estimated_total_time_min,
                 assessment.dominant_type.value,
                 assessment.mean_depth_mm,
                 self._recommended_mode,
@@ -382,6 +409,8 @@ class BoreasController:
         # Выбор режима: HOVER_BLOW или BULLDOZER
         if self._recommended_mode == "HOVER_BLOW" and self.hover_blow.plan:
             target_state = State.HOVER_BLOW
+        elif self._recommended_mode == "CAGE_MILL" and config.CAGE_MILL_ENABLED:
+            target_state = State.CAGE_MILL
         elif self._recommended_mode == "SKIP":
             logger.warning("TRANSIT: снег слишком тяжёлый — пропуск")
             self.sm.transition_to(State.RETREAT)
@@ -399,7 +428,10 @@ class BoreasController:
             wp = lane.waypoints[0]
             logger.info(
                 "TRANSIT: перелёт к дорожке #%d (%.1f, %.1f) → %s",
-                self._completed_lanes + 1, wp.x, wp.y, target_state.value,
+                self._completed_lanes + 1,
+                wp.x,
+                wp.y,
+                target_state.value,
             )
             self.tilt.prepare_for_flight()
             self.mav.goto_local(wp.x, wp.y, -config.TRANSIT_ALTITUDE_M)
@@ -457,15 +489,15 @@ class BoreasController:
                 logger.critical(
                     "BULLDOZER: снег %s %.0f мм — тяги не хватит даже на макс. "
                     "угле, отказ от дорожки — RETREAT",
-                    self._current_snow_type.value, self._current_snow_depth_mm,
+                    self._current_snow_type.value,
+                    self._current_snow_depth_mm,
                 )
                 self._completed_lanes += 1
                 self.sm.transition_to(State.RETREAT)
                 return
 
             logger.info(
-                "BULLDOZER: старт | Снег=%s, Угол=%.0f°, Fh=%.1f кгс, "
-                "V=%.1fВ, E=%.0f кДж",
+                "BULLDOZER: старт | Снег=%s, Угол=%.0f°, Fh=%.1f кгс, V=%.1fВ, E=%.0f кДж",
                 self._current_snow_type.value,
                 self.tilt.target_angle,
                 self.tilt.horizontal_thrust_kgf,
@@ -498,8 +530,7 @@ class BoreasController:
         # Логирование каждые 5 секунд
         if int(elapsed) % 5 == 0 and elapsed > 1:
             logger.info(
-                "BULLDOZER: %.0fс | Угол=%.0f° Fh=%.1f кгс | "
-                "Газ=%.0f%% (%s) | V=%.1fВ",
+                "BULLDOZER: %.0fс | Угол=%.0f° Fh=%.1f кгс | Газ=%.0f%% (%s) | V=%.1fВ",
                 elapsed,
                 self.tilt.current_angle,
                 self.tilt.horizontal_thrust_kgf,
@@ -534,8 +565,7 @@ class BoreasController:
             self.hover_blow.start()
             self.tilt.prepare_for_flight()
             logger.info(
-                "HOVER_BLOW: старт | Высота=%.1f м, Газ=%.0f%%, "
-                "Точек=%d, V=%.1fВ",
+                "HOVER_BLOW: старт | Высота=%.1f м, Газ=%.0f%%, Точек=%d, V=%.1fВ",
                 self.hover_blow.altitude,
                 self.hover_blow.throttle,
                 len(self.hover_blow.plan.points) if self.hover_blow.plan else 0,
@@ -566,6 +596,36 @@ class BoreasController:
                 len(self.hover_blow.plan.points),
                 self.power.voltage,
             )
+
+    # ------------------------------------------------------------------
+    # CAGE_MILL (концепт: дрон в сетке, рубящие винты)
+    # ------------------------------------------------------------------
+
+    def _tick_cage_mill(self) -> None:
+        elapsed = self.sm.time_in_state
+
+        if elapsed > config.BURST_MAX_DURATION_SEC or self.power.state == PowerState.LOW_POWER:
+            logger.info("CAGE_MILL: таймаут или низкий заряд — RETREAT")
+            self.cage_mill.stop()
+            self.mav.set_ground_steering(0.0, 0.0)
+            self.sm.transition_to(State.RETREAT)
+            return
+
+        if elapsed < 0.2:
+            self.cage_mill.start()
+            self.tilt.prepare_for_flight()
+            return
+
+        status = self.cage_mill.check(self.cage_mill_clearance_mm, self.cage_mill_vibration_g)
+        if status == MillStatus.ABORT:
+            self.cage_mill.stop()
+            self.mav.set_ground_steering(0.0, 0.0)
+            self._completed_lanes += 1
+            self.sm.transition_to(State.RETREAT)
+        elif status == MillStatus.HOLD:
+            self.mav.set_ground_steering(0.0, 0.0)
+        else:
+            self.mav.set_ground_steering(config.CAGE_MILL_ADVANCE_THROTTLE_PCT, 0.0)
 
     # ------------------------------------------------------------------
     # RETREAT
@@ -624,9 +684,12 @@ class BoreasController:
     def _on_state_change(self, old_state: State, new_state: State) -> None:
         logger.info(
             "Состояние: %s → %s (V=%.1fВ, E=%.0f%%, Safety=%s, Backup=%s)",
-            old_state.value, new_state.value,
-            self.power.voltage, self.power.energy_percent,
-            self.safety.state.value, self.backup.state.value,
+            old_state.value,
+            new_state.value,
+            self.power.voltage,
+            self.power.energy_percent,
+            self.safety.state.value,
+            self.backup.state.value,
         )
 
         if new_state == State.IDLE:
@@ -645,6 +708,7 @@ class BoreasController:
 # ---------------------------------------------------------------------------
 # CLI
 # ---------------------------------------------------------------------------
+
 
 def main() -> None:
     parser = argparse.ArgumentParser(

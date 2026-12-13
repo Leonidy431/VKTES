@@ -1,0 +1,122 @@
+[
+ {
+  "variant": "v4.1 (сплошные, -55/-35)",
+  "cant_deg": 20,
+  "dihedral_deg": 5,
+  "vertical_thrust_fraction": 0.9361,
+  "adjacent_wake_overlap_depth_mm": [
+   250,
+   null,
+   250,
+   null,
+   250,
+   null
+  ],
+  "wake_hit_latitude_deg": [
+   -50.2,
+   -50.2,
+   -50.2,
+   -50.2,
+   -50.2,
+   -50.2
+  ],
+  "paddle_blockage_mean": 0.107,
+  "paddle_blockage_max": 0.205
+ },
+ {
+  "variant": "v4.2 (сплошные, -65/-15)",
+  "cant_deg": 15,
+  "dihedral_deg": -12,
+  "vertical_thrust_fraction": 0.9448,
+  "adjacent_wake_overlap_depth_mm": [
+   675,
+   null,
+   675,
+   null,
+   675,
+   null
+  ],
+  "wake_hit_latitude_deg": [
+   -37.0,
+   -37.0,
+   -37.0,
+   -37.0,
+   -37.0,
+   -37.0
+  ],
+  "paddle_blockage_mean": 0.011,
+  "paddle_blockage_max": 0.102
+ },
+ {
+  "variant": "v4.3 (расчёска 0.4, -65/-15)",
+  "cant_deg": 15,
+  "dihedral_deg": -12,
+  "vertical_thrust_fraction": 0.9448,
+  "adjacent_wake_overlap_depth_mm": [
+   675,
+   null,
+   675,
+   null,
+   675,
+   null
+  ],
+  "wake_hit_latitude_deg": [
+   -37.0,
+   -37.0,
+   -37.0,
+   -37.0,
+   -37.0,
+   -37.0
+  ],
+  "paddle_blockage_mean": 0.005,
+  "paddle_blockage_max": 0.041
+ },
+ {
+  "variant": "v4.3b (расчёска 0.4, -55/-35)",
+  "cant_deg": 15,
+  "dihedral_deg": -12,
+  "vertical_thrust_fraction": 0.9448,
+  "adjacent_wake_overlap_depth_mm": [
+   675,
+   null,
+   675,
+   null,
+   675,
+   null
+  ],
+  "wake_hit_latitude_deg": [
+   -37.0,
+   -37.0,
+   -37.0,
+   -37.0,
+   -37.0,
+   -37.0
+  ],
+  "paddle_blockage_mean": 0.029,
+  "paddle_blockage_max": 0.041
+ },
+ {
+  "variant": "v4.4 (расчёски наружу по всей сфере, 112 шт.)",
+  "cant_deg": 15,
+  "dihedral_deg": -12,
+  "vertical_thrust_fraction": 0.9448,
+  "adjacent_wake_overlap_depth_mm": [
+   675,
+   null,
+   675,
+   null,
+   675,
+   null
+  ],
+  "wake_hit_latitude_deg": [
+   -37.0,
+   -37.0,
+   -37.0,
+   -37.0,
+   -37.0,
+   -37.0
+  ],
+  "paddle_blockage_mean": 0.051,
+  "paddle_blockage_max": 0.082
+ }
+]

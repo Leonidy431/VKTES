@@ -13,6 +13,7 @@
       "imported_by": [
         "blueos/backup_power.py",
         "blueos/burst_vibrator.py",
+        "blueos/cage_mill.py",
         "blueos/hover_blow.py",
         "blueos/main.py",
         "blueos/mavlink_interface.py",
@@ -156,22 +157,160 @@
     "blueos/main.py": {
       "role": "BoreasController — оркестрация всех 11 модулей, главный цикл, CLI.",
       "imports": [
+        "blueos/backup_power.py",
+        "blueos/burst_vibrator.py",
+        "blueos/cage_mill.py",
         "blueos/config.py",
-        "blueos/state_machine.py",
-        "blueos/power_manager.py",
+        "blueos/hover_blow.py",
+        "blueos/mavlink_interface.py",
         "blueos/perception.py",
         "blueos/planner.py",
-        "blueos/mavlink_interface.py",
-        "blueos/tilt_controller.py",
-        "blueos/burst_vibrator.py",
+        "blueos/power_manager.py",
         "blueos/safety_monitor.py",
+        "blueos/state_machine.py",
         "blueos/thermal_analyzer.py",
-        "blueos/backup_power.py",
-        "blueos/hover_blow.py"
+        "blueos/tilt_controller.py",
+        "blueos/v45_guard.py"
       ],
       "imported_by": [],
       "test_file": "tests/test_main.py",
       "note": "Также делает локальный (внутрифункциональный) import 'from .perception import Obstacle' внутри _tick_survey() — не виден на уровне модуля, но реальная зависимость."
+    },
+    "blueos/cage_mill.py": {
+      "role": "Режим CAGE_MILL: дрон в сетке, рубящие винты (концепт, выключен по умолчанию).",
+      "imports": [
+        "blueos/config.py"
+      ],
+      "imported_by": [
+        "blueos/main.py"
+      ],
+      "test_file": "tests/test_cage_mill.py"
+    },
+    "blueos/v45_guard.py": {
+      "role": "Все константы проекта. Не содержит логики.",
+      "imported_by": [
+        "blueos/backup_power.py",
+        "blueos/burst_vibrator.py",
+        "blueos/cage_mill.py",
+        "blueos/hover_blow.py",
+        "blueos/main.py",
+        "blueos/mavlink_interface.py",
+        "blueos/perception.py",
+        "blueos/planner.py",
+        "blueos/power_manager.py",
+        "blueos/safety_monitor.py",
+        "blueos/thermal_analyzer.py",
+        "blueos/tilt_controller.py"
+      ],
+      "test_file": null,
+      "note": "Изменение любой константы здесь потенциально влияет на 11 модулей и main.py. См. CLAUDE.md 'Key constants'.",
+      "imports": [
+        "blueos/config.py",
+        "blueos/twist_limiter.py",
+        "blueos/variant_v45.py"
+      ]
+    },
+    "blueos/twist_limiter.py": {
+      "role": "Все константы проекта. Не содержит логики.",
+      "imported_by": [
+        "blueos/backup_power.py",
+        "blueos/burst_vibrator.py",
+        "blueos/cage_mill.py",
+        "blueos/hover_blow.py",
+        "blueos/main.py",
+        "blueos/mavlink_interface.py",
+        "blueos/perception.py",
+        "blueos/planner.py",
+        "blueos/power_manager.py",
+        "blueos/safety_monitor.py",
+        "blueos/thermal_analyzer.py",
+        "blueos/tilt_controller.py"
+      ],
+      "test_file": null,
+      "note": "Изменение любой константы здесь потенциально влияет на 11 модулей и main.py. См. CLAUDE.md 'Key constants'.",
+      "imports": []
+    },
+    "blueos/variant_v45.py": {
+      "role": "Все константы проекта. Не содержит логики.",
+      "imported_by": [
+        "blueos/backup_power.py",
+        "blueos/burst_vibrator.py",
+        "blueos/cage_mill.py",
+        "blueos/hover_blow.py",
+        "blueos/main.py",
+        "blueos/mavlink_interface.py",
+        "blueos/perception.py",
+        "blueos/planner.py",
+        "blueos/power_manager.py",
+        "blueos/safety_monitor.py",
+        "blueos/thermal_analyzer.py",
+        "blueos/tilt_controller.py"
+      ],
+      "test_file": null,
+      "note": "Изменение любой константы здесь потенциально влияет на 11 модулей и main.py. См. CLAUDE.md 'Key constants'.",
+      "imports": [
+        "blueos/config.py"
+      ]
+    },
+    "blueos/tether_loss_landing.py": {
+      "role": "Все константы проекта. Не содержит логики.",
+      "imported_by": [
+        "blueos/backup_power.py",
+        "blueos/burst_vibrator.py",
+        "blueos/cage_mill.py",
+        "blueos/hover_blow.py",
+        "blueos/main.py",
+        "blueos/mavlink_interface.py",
+        "blueos/perception.py",
+        "blueos/planner.py",
+        "blueos/power_manager.py",
+        "blueos/safety_monitor.py",
+        "blueos/thermal_analyzer.py",
+        "blueos/tilt_controller.py"
+      ],
+      "test_file": null,
+      "note": "Изменение любой константы здесь потенциально влияет на 11 модулей и main.py. См. CLAUDE.md 'Key constants'.",
+      "imports": []
+    },
+    "blueos/lidar_snow_filter.py": {
+      "role": "Все константы проекта. Не содержит логики.",
+      "imported_by": [
+        "blueos/backup_power.py",
+        "blueos/burst_vibrator.py",
+        "blueos/cage_mill.py",
+        "blueos/hover_blow.py",
+        "blueos/main.py",
+        "blueos/mavlink_interface.py",
+        "blueos/perception.py",
+        "blueos/planner.py",
+        "blueos/power_manager.py",
+        "blueos/safety_monitor.py",
+        "blueos/thermal_analyzer.py",
+        "blueos/tilt_controller.py"
+      ],
+      "test_file": null,
+      "note": "Изменение любой константы здесь потенциально влияет на 11 модулей и main.py. См. CLAUDE.md 'Key constants'.",
+      "imports": []
+    },
+    "blueos/operator_alerts.py": {
+      "role": "Все константы проекта. Не содержит логики.",
+      "imported_by": [
+        "blueos/backup_power.py",
+        "blueos/burst_vibrator.py",
+        "blueos/cage_mill.py",
+        "blueos/hover_blow.py",
+        "blueos/main.py",
+        "blueos/mavlink_interface.py",
+        "blueos/perception.py",
+        "blueos/planner.py",
+        "blueos/power_manager.py",
+        "blueos/safety_monitor.py",
+        "blueos/thermal_analyzer.py",
+        "blueos/tilt_controller.py"
+      ],
+      "test_file": null,
+      "note": "Изменение любой константы здесь потенциально влияет на 11 модулей и main.py. См. CLAUDE.md 'Key constants'.",
+      "imports": []
     }
   },
   "impact_radius_examples": {

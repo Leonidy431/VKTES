@@ -22,6 +22,7 @@ def make_sm() -> StateMachine:
 # Начальное состояние
 # ---------------------------------------------------------------------------
 
+
 def test_initial_state_is_idle():
     sm = make_sm()
     assert sm.state == State.IDLE
@@ -35,6 +36,7 @@ def test_initial_history_empty():
 # ---------------------------------------------------------------------------
 # Допустимые переходы
 # ---------------------------------------------------------------------------
+
 
 def test_idle_to_survey():
     sm = make_sm()
@@ -106,6 +108,7 @@ def test_hover_blow_to_transit():
 # Недопустимые переходы
 # ---------------------------------------------------------------------------
 
+
 def test_idle_to_bulldozer_rejected():
     sm = make_sm()
     result = sm.transition_to(State.BULLDOZER)
@@ -150,14 +153,18 @@ def test_same_state_transition_returns_true():
 # EMERGENCY из любого состояния
 # ---------------------------------------------------------------------------
 
-@pytest.mark.parametrize("start_state, path", [
-    (State.IDLE, []),
-    (State.SURVEY, [State.SURVEY]),
-    (State.TRANSIT, [State.TRANSIT]),
-    (State.BULLDOZER, [State.TRANSIT, State.BULLDOZER]),
-    (State.HOVER_BLOW, [State.TRANSIT, State.HOVER_BLOW]),
-    (State.RETREAT, [State.TRANSIT, State.BULLDOZER, State.RETREAT]),
-])
+
+@pytest.mark.parametrize(
+    "start_state, path",
+    [
+        (State.IDLE, []),
+        (State.SURVEY, [State.SURVEY]),
+        (State.TRANSIT, [State.TRANSIT]),
+        (State.BULLDOZER, [State.TRANSIT, State.BULLDOZER]),
+        (State.HOVER_BLOW, [State.TRANSIT, State.HOVER_BLOW]),
+        (State.RETREAT, [State.TRANSIT, State.BULLDOZER, State.RETREAT]),
+    ],
+)
 def test_force_emergency_from_any_state(start_state, path):
     sm = make_sm()
     for s in path:
@@ -185,6 +192,7 @@ def test_emergency_to_survey_rejected():
 # История переходов
 # ---------------------------------------------------------------------------
 
+
 def test_history_records_transitions():
     sm = make_sm()
     sm.transition_to(State.SURVEY)
@@ -207,6 +215,7 @@ def test_force_emergency_recorded_in_history():
 # ---------------------------------------------------------------------------
 # Listeners
 # ---------------------------------------------------------------------------
+
 
 def test_listener_called_on_transition():
     sm = make_sm()
@@ -260,6 +269,7 @@ def test_listener_exception_does_not_crash_force_emergency():
 # time_in_state
 # ---------------------------------------------------------------------------
 
+
 def test_time_in_state_is_positive():
     sm = make_sm()
     assert sm.time_in_state >= 0.0
@@ -267,6 +277,7 @@ def test_time_in_state_is_positive():
 
 def test_time_in_state_resets_on_transition():
     import time
+
     sm = make_sm()
     time.sleep(0.02)
     t_before = sm.time_in_state

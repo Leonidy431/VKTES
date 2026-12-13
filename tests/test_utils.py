@@ -19,6 +19,7 @@ SQUARE = [(0.0, 0.0), (10.0, 0.0), (10.0, 10.0), (0.0, 10.0)]
 # point_in_polygon
 # ---------------------------------------------------------------------------
 
+
 def test_point_inside_square():
     assert point_in_polygon(5.0, 5.0, SQUARE) is True
 
@@ -47,6 +48,7 @@ def test_point_in_triangle():
 # ---------------------------------------------------------------------------
 # in_obstacle_zone
 # ---------------------------------------------------------------------------
+
 
 def test_in_obstacle_zone_none_obstacles():
     assert in_obstacle_zone(1.0, 1.0, None) is False
@@ -83,6 +85,7 @@ def test_in_obstacle_zone_multiple():
 # polygon_area
 # ---------------------------------------------------------------------------
 
+
 def test_polygon_area_square():
     assert polygon_area(SQUARE) == pytest.approx(100.0)
 
@@ -101,6 +104,7 @@ def test_polygon_area_too_few_vertices():
 # polygon_centroid
 # ---------------------------------------------------------------------------
 
+
 def test_polygon_centroid_square():
     cx, cy = polygon_centroid(SQUARE)
     assert cx == pytest.approx(5.0)
@@ -117,6 +121,7 @@ def test_polygon_centroid_empty():
 # bounding_box
 # ---------------------------------------------------------------------------
 
+
 def test_bounding_box_square():
     x_min, y_min, x_max, y_max = bounding_box(SQUARE)
     assert (x_min, y_min, x_max, y_max) == (0.0, 0.0, 10.0, 10.0)
@@ -130,6 +135,7 @@ def test_bounding_box_single_point():
 # ---------------------------------------------------------------------------
 # point_to_segment_distance
 # ---------------------------------------------------------------------------
+
 
 def test_point_to_segment_distance_perpendicular():
     # Point directly above the middle of a horizontal segment.
@@ -152,6 +158,7 @@ def test_point_to_segment_distance_degenerate_segment():
 # ---------------------------------------------------------------------------
 # distance_to_polygon_boundary
 # ---------------------------------------------------------------------------
+
 
 def test_distance_to_polygon_boundary_center():
     d = distance_to_polygon_boundary(5.0, 5.0, SQUARE)
