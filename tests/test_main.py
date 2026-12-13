@@ -41,6 +41,7 @@ def force_state(controller, state: State) -> None:
 # __init__
 # ---------------------------------------------------------------------------
 
+
 def test_init_creates_all_modules(ctrl):
     assert ctrl.sm.state == State.IDLE
     assert ctrl.power.state == PowerState.CHARGING
@@ -57,6 +58,7 @@ def test_init_listener_attached(ctrl):
 # ---------------------------------------------------------------------------
 # start() / stop()
 # ---------------------------------------------------------------------------
+
 
 def test_start_simulate_skips_mav_and_safety(ctrl, monkeypatch):
     monkeypatch.setattr(ctrl, "_main_loop", lambda: None)
@@ -110,6 +112,7 @@ def test_stop_connected_disarms_and_disconnects(ctrl):
 # ---------------------------------------------------------------------------
 # _main_loop
 # ---------------------------------------------------------------------------
+
 
 def test_main_loop_normal_iteration_exits_via_running_flag(ctrl, monkeypatch):
     monkeypatch.setattr(main_module.time, "sleep", lambda s: None)
@@ -195,6 +198,7 @@ def test_main_loop_generic_exception_forces_emergency(ctrl, monkeypatch):
 # _update_telemetry
 # ---------------------------------------------------------------------------
 
+
 def test_update_telemetry_simulate_skips_mav_update(ctrl, monkeypatch):
     called = []
     monkeypatch.setattr(ctrl.mav, "update_telemetry", lambda: called.append(1))
@@ -221,6 +225,7 @@ def test_update_telemetry_propagates_tether_state(ctrl):
 # _check_safety
 # ---------------------------------------------------------------------------
 
+
 def test_check_safety_ok_returns_false(ctrl):
     assert ctrl._check_safety() is False
 
@@ -242,6 +247,7 @@ def test_check_safety_shutdown_forces_emergency(ctrl):
 # ---------------------------------------------------------------------------
 # _check_emergency
 # ---------------------------------------------------------------------------
+
 
 def test_check_emergency_all_clear(ctrl):
     assert ctrl._check_emergency() is False
@@ -297,14 +303,18 @@ def test_check_emergency_geofence_disabled_ignored(ctrl, monkeypatch):
 # _tick dispatch
 # ---------------------------------------------------------------------------
 
-@pytest.mark.parametrize("state,handler_name", [
-    (State.IDLE, "_tick_idle"),
-    (State.SURVEY, "_tick_survey"),
-    (State.TRANSIT, "_tick_transit"),
-    (State.BULLDOZER, "_tick_bulldozer"),
-    (State.HOVER_BLOW, "_tick_hover_blow"),
-    (State.RETREAT, "_tick_retreat"),
-])
+
+@pytest.mark.parametrize(
+    "state,handler_name",
+    [
+        (State.IDLE, "_tick_idle"),
+        (State.SURVEY, "_tick_survey"),
+        (State.TRANSIT, "_tick_transit"),
+        (State.BULLDOZER, "_tick_bulldozer"),
+        (State.HOVER_BLOW, "_tick_hover_blow"),
+        (State.RETREAT, "_tick_retreat"),
+    ],
+)
 def test_tick_dispatches_to_correct_handler(ctrl, monkeypatch, state, handler_name):
     called = []
     monkeypatch.setattr(ctrl, handler_name, lambda: called.append(1))
@@ -325,6 +335,7 @@ def test_tick_dispatches_emergency_to_handle_emergency(ctrl, monkeypatch):
 # _tick_idle
 # ---------------------------------------------------------------------------
 
+
 def test_tick_idle_charging_no_log_when_fresh(ctrl):
     ctrl.power._state = PowerState.CHARGING
     ctrl._tick_idle()  # Should not raise; time_in_state ~0 → condition false
@@ -344,7 +355,9 @@ def test_tick_idle_ready_no_plan_goes_survey(ctrl):
 
 def test_tick_idle_ready_with_plan_goes_transit(ctrl):
     ctrl.power._state = PowerState.READY
-    ctrl.planner._plan = CleaningPlan(lanes=[Lane(waypoints=[Waypoint(x=0, y=0), Waypoint(x=1, y=1)])])
+    ctrl.planner._plan = CleaningPlan(
+        lanes=[Lane(waypoints=[Waypoint(x=0, y=0), Waypoint(x=1, y=1)])]
+    )
     ctrl._tick_idle()
     assert ctrl.sm.state == State.TRANSIT
 
@@ -358,6 +371,7 @@ def test_tick_idle_discharging_no_action(ctrl):
 # ---------------------------------------------------------------------------
 # _tick_survey
 # ---------------------------------------------------------------------------
+
 
 def test_tick_survey_initial_takeoff_sequence(ctrl):
     ctrl.mav.connect()
@@ -418,8 +432,13 @@ def test_tick_survey_low_confidence_downgrades_hover_blow_to_bulldozer(ctrl, mon
     ctrl.perception._roof = RoofBoundary(vertices=SQUARE)
 
     low_confidence_region = ThermalRegion(
-        label="r", center_x=0, center_y=0, area_m2=1.0,
-        mean_temp_c=-8.0, std_temp_c=1.0, confidence=0.2,
+        label="r",
+        center_x=0,
+        center_y=0,
+        area_m2=1.0,
+        mean_temp_c=-8.0,
+        std_temp_c=1.0,
+        confidence=0.2,
     )
     fake_assessment = SnowAssessment(
         dominant_type=SnowType.POWDER,
@@ -450,7 +469,9 @@ def test_tick_survey_appends_hidden_obstacles(ctrl, monkeypatch):
         mean_density_kg_m3=350.0,
         coverage_percent=100.0,
         regions=[],
-        hidden_obstacles=[HiddenObstacle(x=1.0, y=1.0, radius=0.3, obstacle_type="pipe", delta_temp_c=6.0)],
+        hidden_obstacles=[
+            HiddenObstacle(x=1.0, y=1.0, radius=0.3, obstacle_type="pipe", delta_temp_c=6.0)
+        ],
         recommended_mode="BULLDOZER",
         recommended_tilt_deg=23.0,
     )
@@ -463,6 +484,7 @@ def test_tick_survey_appends_hidden_obstacles(ctrl, monkeypatch):
 # ---------------------------------------------------------------------------
 # _tick_transit
 # ---------------------------------------------------------------------------
+
 
 def _make_lane():
     return Lane(waypoints=[Waypoint(x=0.0, y=0.0), Waypoint(x=1.0, y=1.0)])
@@ -510,6 +532,7 @@ def test_tick_transit_hover_blow_target_no_land(ctrl):
 # ---------------------------------------------------------------------------
 # _tick_bulldozer
 # ---------------------------------------------------------------------------
+
 
 def test_tick_bulldozer_timeout_goes_retreat(ctrl):
     force_state(ctrl, State.BULLDOZER)
@@ -573,6 +596,7 @@ def test_tick_bulldozer_periodic_logging(ctrl):
 # _tick_hover_blow
 # ---------------------------------------------------------------------------
 
+
 def test_tick_hover_blow_timeout_goes_retreat(ctrl):
     force_state(ctrl, State.HOVER_BLOW)
     set_time_in_state(ctrl, config.BURST_MAX_DURATION_SEC + 1)
@@ -630,6 +654,7 @@ def test_tick_hover_blow_periodic_logging(ctrl):
 # _tick_retreat
 # ---------------------------------------------------------------------------
 
+
 def test_tick_retreat_initial_takeoff(ctrl):
     force_state(ctrl, State.RETREAT)
     ctrl._tick_retreat()
@@ -654,6 +679,7 @@ def test_tick_retreat_lands_and_charges(ctrl):
 # ---------------------------------------------------------------------------
 # _handle_emergency
 # ---------------------------------------------------------------------------
+
 
 def test_handle_emergency_neither_backup_nor_safety(ctrl):
     force_state(ctrl, State.EMERGENCY)
@@ -686,6 +712,7 @@ def test_handle_emergency_late_phase_no_action(ctrl):
 # _on_state_change
 # ---------------------------------------------------------------------------
 
+
 def test_on_state_change_to_idle_starts_charge(ctrl):
     ctrl.sm.transition_to(State.SURVEY)
     ctrl.sm.transition_to(State.IDLE)
@@ -711,6 +738,7 @@ def test_on_state_change_to_survey_no_extra_action(ctrl):
 # ---------------------------------------------------------------------------
 # CLI: main()
 # ---------------------------------------------------------------------------
+
 
 def test_main_cli_simulate(monkeypatch):
     monkeypatch.setattr("sys.argv", ["blueos-main", "--simulate"])

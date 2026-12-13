@@ -120,8 +120,10 @@ class BurstVibrator:
         logger.info(
             "Burst режим: %s (ON=%.1fс/%.0f%%, OFF=%.1fс/%.0f%%)",
             mode.value,
-            self._on_duration, self._throttle_high,
-            self._off_duration, self._throttle_low,
+            self._on_duration,
+            self._throttle_high,
+            self._off_duration,
+            self._throttle_low,
         )
 
     def get_throttle(self) -> float:
@@ -185,8 +187,7 @@ class BurstVibrator:
 
         self._ramp_progress = min(1.0, elapsed / ramp_duration)
         throttle = (
-            self._throttle_low
-            + (self._throttle_high - self._throttle_low) * self._ramp_progress
+            self._throttle_low + (self._throttle_high - self._throttle_low) * self._ramp_progress
         )
 
         if self._ramp_progress >= 1.0 and self._mode == BurstMode.RAMP:

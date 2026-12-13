@@ -5,45 +5,45 @@
 # ---------------------------------------------------------------------------
 # Энергетическая установка
 # ---------------------------------------------------------------------------
-SUPERCAP_NOMINAL_VOLTAGE = 48.0        # В — номинальное напряжение банка
-SUPERCAP_MIN_VOLTAGE = 24.0            # В — минимальное рабочее напряжение
-SUPERCAP_CAPACITANCE = 495.0           # Ф — суммарная ёмкость (3× параллельно)
-SUPERCAP_MAX_ENERGY_KJ = 570.0         # кДж — максимальный запас энергии
+SUPERCAP_NOMINAL_VOLTAGE = 48.0  # В — номинальное напряжение банка
+SUPERCAP_MIN_VOLTAGE = 24.0  # В — минимальное рабочее напряжение
+SUPERCAP_CAPACITANCE = 495.0  # Ф — суммарная ёмкость (3× параллельно)
+SUPERCAP_MAX_ENERGY_KJ = 570.0  # кДж — максимальный запас энергии
 
-CHARGER_INPUT_POWER_W = 3000           # Вт — мощность AC/DC блока
-CHARGER_VOLTAGE = 48.0                 # В — напряжение заряда
-CHARGE_TIME_SEC = 150                  # с — типичное время полной зарядки
+CHARGER_INPUT_POWER_W = 3000  # Вт — мощность AC/DC блока
+CHARGER_VOLTAGE = 48.0  # В — напряжение заряда
+CHARGE_TIME_SEC = 150  # с — типичное время полной зарядки
 
-TETHER_VOLTAGE = 400.0                 # В — напряжение в кабеле
-TETHER_MAX_CURRENT = 37.5             # А — макс. ток через кабель
-TETHER_LENGTH_M = 50.0                 # м — длина кабеля
-TETHER_VOLTAGE_DROP = 20.0             # В — потери в кабеле (макс.)
+TETHER_VOLTAGE = 400.0  # В — напряжение в кабеле
+TETHER_MAX_CURRENT = 37.5  # А — макс. ток через кабель
+TETHER_LENGTH_M = 50.0  # м — длина кабеля
+TETHER_VOLTAGE_DROP = 20.0  # В — потери в кабеле (макс.)
 
 # ---------------------------------------------------------------------------
 # Лётная платформа
 # ---------------------------------------------------------------------------
-MOTOR_COUNT = 8                        # Октокоптер X8
-PROP_SIZE_INCH = 30                    # Дюймы — диаметр пропеллеров
-MAX_THRUST_KW = 15.0                   # кВт — максимальная тяга
-HOVER_POWER_KW = 5.0                   # кВт — мощность зависания
-ONBOARD_CONVERTER_EFFICIENCY = 0.98    # КПД Vicor BCM
-MAX_STATIC_THRUST_KGF = 50.0          # кгс — суммарная статическая тяга (8× U10 II)
-DRONE_WEIGHT_KG = 18.5                 # кг — сухой вес дрона с отвалом
+MOTOR_COUNT = 8  # Октокоптер X8
+PROP_SIZE_INCH = 30  # Дюймы — диаметр пропеллеров
+MAX_THRUST_KW = 15.0  # кВт — максимальная тяга
+HOVER_POWER_KW = 5.0  # кВт — мощность зависания
+ONBOARD_CONVERTER_EFFICIENCY = 0.98  # КПД Vicor BCM
+MAX_STATIC_THRUST_KGF = 50.0  # кгс — суммарная статическая тяга (8× U10 II)
+DRONE_WEIGHT_KG = 18.5  # кг — сухой вес дрона с отвалом
 
 # ---------------------------------------------------------------------------
 # Управление углом наклона рамы (Tilt Controller)
 # ---------------------------------------------------------------------------
-TILT_MIN_DEG = 0.0                     # ° — горизонтально (полёт/зависание)
-TILT_MAX_DEG = 30.0                    # ° — максимальный наклон (бульдозер)
-TILT_DEFAULT_BULLDOZER_DEG = 20.0      # ° — стандартный наклон для толкания
-TILT_STEP_DEG_PER_SEC = 5.0           # °/с — скорость изменения наклона
-TILT_SERVO_CHANNEL = 9                 # Канал серво для наклона рамы
+TILT_MIN_DEG = 0.0  # ° — горизонтально (полёт/зависание)
+TILT_MAX_DEG = 30.0  # ° — максимальный наклон (бульдозер)
+TILT_DEFAULT_BULLDOZER_DEG = 20.0  # ° — стандартный наклон для толкания
+TILT_STEP_DEG_PER_SEC = 5.0  # °/с — скорость изменения наклона
+TILT_SERVO_CHANNEL = 9  # Канал серво для наклона рамы
 
 # Таблица горизонтальной тяги при разных углах наклона
 # {угол_°: (горизонтальная_кгс, вертикальная_кгс)}
 TILT_THRUST_TABLE = {
-    0:  (0.0,  50.0),
-    10: (8.7,  49.2),
+    0: (0.0, 50.0),
+    10: (8.7, 49.2),
     15: (12.9, 48.3),
     20: (17.1, 47.0),
     25: (21.1, 45.3),
@@ -51,132 +51,132 @@ TILT_THRUST_TABLE = {
 }
 
 # Пороги сопротивления снега (кгс/м ширины отвала, при глубине 30 см)
-SNOW_RESISTANCE_POWDER_KGF_M = 7.0    # Свежий порошковый (200 кг/м³)
+SNOW_RESISTANCE_POWDER_KGF_M = 7.0  # Свежий порошковый (200 кг/м³)
 SNOW_RESISTANCE_SETTLED_KGF_M = 20.0  # Слежавшийся (350 кг/м³)
-SNOW_RESISTANCE_WET_KGF_M = 55.0      # Мокрый (500+ кг/м³)
+SNOW_RESISTANCE_WET_KGF_M = 55.0  # Мокрый (500+ кг/м³)
 
 # ---------------------------------------------------------------------------
 # Импульсный режим (Burst Vibrator)
 # ---------------------------------------------------------------------------
-BURST_PULSE_ON_SEC = 0.8              # с — длительность импульса тяги
-BURST_PULSE_OFF_SEC = 0.3             # с — пауза между импульсами
-BURST_PULSE_THROTTLE_HIGH = 100.0     # % — мощность импульса
-BURST_PULSE_THROTTLE_LOW = 40.0       # % — мощность паузы (удержание)
-BURST_PULSE_COUNT_PER_CYCLE = 5       # импульсов перед переоценкой
-BURST_VIBRATION_ENABLED = True         # включить вибрационный режим
+BURST_PULSE_ON_SEC = 0.8  # с — длительность импульса тяги
+BURST_PULSE_OFF_SEC = 0.3  # с — пауза между импульсами
+BURST_PULSE_THROTTLE_HIGH = 100.0  # % — мощность импульса
+BURST_PULSE_THROTTLE_LOW = 40.0  # % — мощность паузы (удержание)
+BURST_PULSE_COUNT_PER_CYCLE = 5  # импульсов перед переоценкой
+BURST_VIBRATION_ENABLED = True  # включить вибрационный режим
 
 # ---------------------------------------------------------------------------
 # Отвал (Blade)
 # ---------------------------------------------------------------------------
-BLADE_WIDTH_MM = 1200                  # мм — ширина захвата
-BLADE_HEIGHT_MM = 300                  # мм — высота отвала
-BLADE_WEIGHT_KG = 3.5                  # кг — макс. вес узла
-BLADE_V_ANGLE_DEG = 90                 # градусов — угол клина
-BLADE_BREAKAWAY_FORCE_KG = 40         # кг — порог отстыковки
+BLADE_WIDTH_MM = 1200  # мм — ширина захвата
+BLADE_HEIGHT_MM = 300  # мм — высота отвала
+BLADE_WEIGHT_KG = 3.5  # кг — макс. вес узла
+BLADE_V_ANGLE_DEG = 90  # градусов — угол клина
+BLADE_BREAKAWAY_FORCE_KG = 40  # кг — порог отстыковки
 
-BLADE_FLOAT_TRAVEL_MM = 100            # мм — вертикальный ход «плавающего ножа»
+BLADE_FLOAT_TRAVEL_MM = 100  # мм — вертикальный ход «плавающего ножа»
 
 # ---------------------------------------------------------------------------
 # Шасси (Лыжи)
 # ---------------------------------------------------------------------------
-SKI_LENGTH_M = 1.5                     # м
-SKI_TRACK_WIDTH_M = 1.0                # м — расстояние между лыжами
+SKI_LENGTH_M = 1.5  # м
+SKI_TRACK_WIDTH_M = 1.0  # м — расстояние между лыжами
 
 # ---------------------------------------------------------------------------
 # Навигация и планировщик
 # ---------------------------------------------------------------------------
-LANE_OVERLAP_MM = 100                  # мм — перекрытие дорожек
-OBSTACLE_BUFFER_M = 0.5               # м — буферная зона вокруг препятствий
-MIN_ROOF_EDGE_DISTANCE_M = 0.3        # м — мин. расстояние до края крыши
+LANE_OVERLAP_MM = 100  # мм — перекрытие дорожек
+OBSTACLE_BUFFER_M = 0.5  # м — буферная зона вокруг препятствий
+MIN_ROOF_EDGE_DISTANCE_M = 0.3  # м — мин. расстояние до края крыши
 
-SURVEY_ALTITUDE_M = 10.0              # м — высота облёта для съёмки
-TRANSIT_ALTITUDE_M = 5.0              # м — высота перелёта между дорожками
+SURVEY_ALTITUDE_M = 10.0  # м — высота облёта для съёмки
+TRANSIT_ALTITUDE_M = 5.0  # м — высота перелёта между дорожками
 
 # ---------------------------------------------------------------------------
 # Режим HOVER_BLOW
 # ---------------------------------------------------------------------------
-HOVER_BLOW_ALTITUDE_M = 1.5           # м — высота зависания для обдува
-HOVER_BLOW_THROTTLE_PCT = 85.0        # % — мощность обдува
-HOVER_BLOW_DWELL_SEC = 8.0            # с — время обдува одной точки
-HOVER_BLOW_STEP_M = 2.0              # м — шаг перемещения между точками
-HOVER_BLOW_MAX_SNOW_DEPTH_MM = 150    # мм — макс. глубина для обдува (иначе BULLDOZER)
+HOVER_BLOW_ALTITUDE_M = 1.5  # м — высота зависания для обдува
+HOVER_BLOW_THROTTLE_PCT = 85.0  # % — мощность обдува
+HOVER_BLOW_DWELL_SEC = 8.0  # с — время обдува одной точки
+HOVER_BLOW_STEP_M = 2.0  # м — шаг перемещения между точками
+HOVER_BLOW_MAX_SNOW_DEPTH_MM = 150  # мм — макс. глубина для обдува (иначе BULLDOZER)
 
 # ---------------------------------------------------------------------------
 # Электробезопасность (Safety Monitor)
 # ---------------------------------------------------------------------------
-SAFETY_GFCI_TRIP_MA = 30.0            # мА — порог срабатывания УЗО (ток утечки)
-SAFETY_GFCI_TRIP_TIME_MS = 30         # мс — время срабатывания УЗО
-SAFETY_INSULATION_MIN_KOHM = 100.0    # кОм — мин. сопротивление изоляции
-SAFETY_INSULATION_WARN_KOHM = 500.0   # кОм — предупреждение об ухудшении
-SAFETY_ARC_DETECT_ENABLED = True       # Включить детектор дуги (AFCI)
-SAFETY_ARC_FREQ_RANGE_KHZ = (10, 100) # кГц — диапазон частот детектора дуги
+SAFETY_GFCI_TRIP_MA = 30.0  # мА — порог срабатывания УЗО (ток утечки)
+SAFETY_GFCI_TRIP_TIME_MS = 30  # мс — время срабатывания УЗО
+SAFETY_INSULATION_MIN_KOHM = 100.0  # кОм — мин. сопротивление изоляции
+SAFETY_INSULATION_WARN_KOHM = 500.0  # кОм — предупреждение об ухудшении
+SAFETY_ARC_DETECT_ENABLED = True  # Включить детектор дуги (AFCI)
+SAFETY_ARC_FREQ_RANGE_KHZ = (10, 100)  # кГц — диапазон частот детектора дуги
 SAFETY_VOLTAGE_IMBALANCE_MAX_V = 5.0  # В — макс. дисбаланс между жилами
 SAFETY_CONTACTOR_TYPE = "DC_ARC_QUENCH"  # Тип контактора (дугогасящий)
-SAFETY_POWER_DUMP_ENABLED = True       # Включить цепь сброса мощности (Power Dump)
-SAFETY_GROUND_ROD_REQUIRED = True      # Требуется заземляющий штырь
-SAFETY_TETHER_SHIELD_GROUNDED = True   # Экран кабеля заземлён
+SAFETY_POWER_DUMP_ENABLED = True  # Включить цепь сброса мощности (Power Dump)
+SAFETY_GROUND_ROD_REQUIRED = True  # Требуется заземляющий штырь
+SAFETY_TETHER_SHIELD_GROUNDED = True  # Экран кабеля заземлён
 
 # Альтернативные схемы напряжения
-SAFETY_ALT_VOLTAGE_200V = 200.0       # В — безопасная альтернатива (кабель ≤20м)
-SAFETY_ALT_VOLTAGE_120V = 120.0       # В — низковольтная (кабель ≤10м)
+SAFETY_ALT_VOLTAGE_200V = 200.0  # В — безопасная альтернатива (кабель ≤20м)
+SAFETY_ALT_VOLTAGE_120V = 120.0  # В — низковольтная (кабель ≤10м)
 
 # ---------------------------------------------------------------------------
 # Тепловизор + Hailo AI
 # ---------------------------------------------------------------------------
 THERMAL_CAMERA_MODEL = "FLIR Lepton 3.5"
-THERMAL_RESOLUTION = (160, 120)        # пикселей
-THERMAL_FPS = 9                        # кадров/с
-HAILO_MODEL = "Hailo-8L"              # Edge AI ускоритель
-HAILO_TOPS = 13                        # TOPS — производительность
-THERMAL_SNOW_TEMP_FRESH_C = (-15, -3) # °C — свежий рыхлый снег
-THERMAL_SNOW_TEMP_WET_C = (-3, 1)     # °C — мокрый снег/наледь
-THERMAL_PIPE_DELTA_C = 5.0            # °C — мин. разница «труба vs снег»
-THERMAL_VENT_DELTA_C = 10.0           # °C — мин. разница «вентиляция vs снег»
+THERMAL_RESOLUTION = (160, 120)  # пикселей
+THERMAL_FPS = 9  # кадров/с
+HAILO_MODEL = "Hailo-8L"  # Edge AI ускоритель
+HAILO_TOPS = 13  # TOPS — производительность
+THERMAL_SNOW_TEMP_FRESH_C = (-15, -3)  # °C — свежий рыхлый снег
+THERMAL_SNOW_TEMP_WET_C = (-3, 1)  # °C — мокрый снег/наледь
+THERMAL_PIPE_DELTA_C = 5.0  # °C — мин. разница «труба vs снег»
+THERMAL_VENT_DELTA_C = 10.0  # °C — мин. разница «вентиляция vs снег»
 THERMAL_MIN_CONFIDENCE_FOR_HOVER_BLOW = 0.7  # ниже — не доверять классификации,
-                                              # выбрать BULLDOZER (устойчив к
-                                              # ошибке классификации, т.к. работает
-                                              # физическим контактом, а не полагается
-                                              # на то, что снег действительно рыхлый)
+# выбрать BULLDOZER (устойчив к
+# ошибке классификации, т.к. работает
+# физическим контактом, а не полагается
+# на то, что снег действительно рыхлый)
 
 # ---------------------------------------------------------------------------
 # Резервное питание (Backup Power)
 # ---------------------------------------------------------------------------
-BACKUP_TYPE = "HYBRID"                 # "LIPO" | "SUPERCAP" | "HYBRID"
-BACKUP_LIPO_CELLS = 6                  # S — конфигурация LiPo
-BACKUP_LIPO_CAPACITY_MAH = 5000       # мА·ч
-BACKUP_LIPO_WEIGHT_KG = 0.8           # кг
+BACKUP_TYPE = "HYBRID"  # "LIPO" | "SUPERCAP" | "HYBRID"
+BACKUP_LIPO_CELLS = 6  # S — конфигурация LiPo
+BACKUP_LIPO_CAPACITY_MAH = 5000  # мА·ч
+BACKUP_LIPO_WEIGHT_KG = 0.8  # кг
 BACKUP_SUPERCAP_MODULE = "Maxwell BCAP3000"  # Одиночный модуль
-BACKUP_SUPERCAP_F = 3000              # Ф
-BACKUP_SUPERCAP_V = 2.7               # В (6S = 16.2В)
-BACKUP_SUPERCAP_SERIES = 6            # Последовательно
-BACKUP_EMERGENCY_FLIGHT_SEC = 45      # с — гарантированное время аварийного полёта
-BACKUP_SWITCHOVER_MS = 5              # мс — время переключения (ORing-диод)
-BACKUP_HEALTH_CHECK_INTERVAL_SEC = 10 # с — интервал проверки здоровья батареи
+BACKUP_SUPERCAP_F = 3000  # Ф
+BACKUP_SUPERCAP_V = 2.7  # В (6S = 16.2В)
+BACKUP_SUPERCAP_SERIES = 6  # Последовательно
+BACKUP_EMERGENCY_FLIGHT_SEC = 45  # с — гарантированное время аварийного полёта
+BACKUP_SWITCHOVER_MS = 5  # мс — время переключения (ORing-диод)
+BACKUP_HEALTH_CHECK_INTERVAL_SEC = 10  # с — интервал проверки здоровья батареи
 
 # ---------------------------------------------------------------------------
 # Пороги и таймауты
 # ---------------------------------------------------------------------------
-VOLTAGE_BURST_READY = 45.0            # В — минимум для начала цикла BURST
-VOLTAGE_LOW_POWER = 26.0              # В — переход в LOW POWER
-VOLTAGE_EMERGENCY = 24.0              # В — аварийное прерывание
+VOLTAGE_BURST_READY = 45.0  # В — минимум для начала цикла BURST
+VOLTAGE_LOW_POWER = 26.0  # В — переход в LOW POWER
+VOLTAGE_EMERGENCY = 24.0  # В — аварийное прерывание
 
-BURST_MAX_DURATION_SEC = 45           # с — максимальная длительность толкания
-CHARGE_TIMEOUT_SEC = 300              # с — таймаут зарядки (аварийный)
+BURST_MAX_DURATION_SEC = 45  # с — максимальная длительность толкания
+CHARGE_TIMEOUT_SEC = 300  # с — таймаут зарядки (аварийный)
 
-TELEMETRY_RATE_HZ = 10                # Гц — частота телеметрии
-PERCEPTION_RATE_HZ = 5                # Гц — частота обработки камеры
-SAFETY_CHECK_RATE_HZ = 20             # Гц — частота проверки безопасности (50 мс)
+TELEMETRY_RATE_HZ = 10  # Гц — частота телеметрии
+PERCEPTION_RATE_HZ = 5  # Гц — частота обработки камеры
+SAFETY_CHECK_RATE_HZ = 20  # Гц — частота проверки безопасности (50 мс)
 
 # ---------------------------------------------------------------------------
 # Геозабор (Geofence)
 # ---------------------------------------------------------------------------
 GEOFENCE_ENABLED = True
-GEOFENCE_MAX_ALTITUDE_M = 30.0        # м — макс. высота
-GEOFENCE_MARGIN_M = 1.0               # м — отступ от края крыши
+GEOFENCE_MAX_ALTITUDE_M = 30.0  # м — макс. высота
+GEOFENCE_MARGIN_M = 1.0  # м — отступ от края крыши
 
 # ---------------------------------------------------------------------------
 # MAVLink
 # ---------------------------------------------------------------------------
 MAVLINK_CONNECTION = "udp:127.0.0.1:14550"
 MAVLINK_SYSTEM_ID = 1
-MAVLINK_COMPONENT_ID = 191            # MAV_COMP_ID_ONBOARD_COMPUTER
+MAVLINK_COMPONENT_ID = 191  # MAV_COMP_ID_ONBOARD_COMPUTER

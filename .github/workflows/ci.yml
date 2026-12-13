@@ -19,7 +19,7 @@ jobs:
           cache: pip
 
       - name: Install dev dependencies
-        run: pip install ruff mypy types-all
+        run: pip install ruff mypy
 
       - name: Ruff lint
         run: ruff check blueos/ tests/

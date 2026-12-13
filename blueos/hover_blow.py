@@ -32,8 +32,9 @@ logger = logging.getLogger(__name__)
 @dataclass
 class BlowPoint:
     """Точка обдува."""
-    x: float          # м
-    y: float          # м
+
+    x: float  # м
+    y: float  # м
     completed: bool = False
     dwell_elapsed: float = 0.0  # с — сколько уже обдували
 
@@ -41,6 +42,7 @@ class BlowPoint:
 @dataclass
 class HoverBlowPlan:
     """План обдува всей крыши."""
+
     points: list[BlowPoint] = field(default_factory=list)
     current_index: int = 0
     total_area_m2: float = 0.0
@@ -154,7 +156,9 @@ class HoverBlowController:
 
         logger.info(
             "HOVER_BLOW план: %d точек, шаг %.1f м, ~%.0f с (%d циклов заряда)",
-            len(points), step, total_time,
+            len(points),
+            step,
+            total_time,
             max(1, math.ceil(total_time / config.BURST_MAX_DURATION_SEC)),
         )
 
@@ -171,9 +175,11 @@ class HoverBlowController:
     def stop(self) -> None:
         """Остановить обдув."""
         self._active = False
-        logger.info("HOVER_BLOW: остановлен на точке %d/%d",
-                     self._plan.current_index if self._plan else 0,
-                     len(self._plan.points) if self._plan else 0)
+        logger.info(
+            "HOVER_BLOW: остановлен на точке %d/%d",
+            self._plan.current_index if self._plan else 0,
+            len(self._plan.points) if self._plan else 0,
+        )
 
     def update(self, dt: float) -> tuple[float, float, float, bool]:
         """
@@ -210,7 +216,8 @@ class HoverBlowController:
                         "HOVER_BLOW: точка %d/%d → (%.1f, %.1f)",
                         self._plan.current_index + 1,
                         len(self._plan.points),
-                        next_pt.x, next_pt.y,
+                        next_pt.x,
+                        next_pt.y,
                     )
 
         return point.x, point.y, -self._altitude_m, point_done
@@ -233,6 +240,7 @@ class HoverBlowController:
 
         logger.info(
             "HOVER_BLOW адаптация: снег %.0f мм → высота %.1f м, газ %.0f%%",
-            depth_mm, self._altitude_m, self._throttle_pct,
+            depth_mm,
+            self._altitude_m,
+            self._throttle_pct,
         )
-

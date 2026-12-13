@@ -17,6 +17,7 @@ from blueos.backup_power import BackupPowerManager, BackupState, BackupType
 # SUPERCAP capacity fix
 # ---------------------------------------------------------------------------
 
+
 def test_supercap_series_capacitance_is_500F():
     mgr = BackupPowerManager("SUPERCAP")
     # C_series = 3000 / 6 = 500 Ф
@@ -39,6 +40,7 @@ def test_supercap_max_flight_sec_is_about_13s():
 # LIPO capacity
 # ---------------------------------------------------------------------------
 
+
 def test_lipo_capacity_wh():
     mgr = BackupPowerManager("LIPO")
     # 6S × 3.7В × 5000мАч / 1000 = 22.2В × 5А = 111 Вт·ч
@@ -53,6 +55,7 @@ def test_lipo_max_flight_sec_capped_at_config():
 # ---------------------------------------------------------------------------
 # Tether disconnect triggers backup activation
 # ---------------------------------------------------------------------------
+
 
 def test_tether_disconnect_activates_backup():
     mgr = BackupPowerManager("HYBRID")
@@ -76,6 +79,7 @@ def test_continuous_tether_disconnect_does_not_retrigger():
 # emergency_time_remaining_sec
 # ---------------------------------------------------------------------------
 
+
 def test_time_remaining_when_standby_equals_max():
     mgr = BackupPowerManager("HYBRID")
     assert mgr.emergency_time_remaining_sec == pytest.approx(mgr._max_flight_sec, abs=0.1)
@@ -83,6 +87,7 @@ def test_time_remaining_when_standby_equals_max():
 
 def test_time_remaining_decreases_while_active():
     import time
+
     mgr = BackupPowerManager("HYBRID")
     mgr.update_telemetry(voltage=25.0, current=5.0, temperature=20.0, tether_connected=True)
     mgr.update_telemetry(voltage=25.0, current=5.0, temperature=20.0, tether_connected=False)
@@ -94,6 +99,7 @@ def test_time_remaining_decreases_while_active():
 
 def test_time_remaining_never_negative():
     import time
+
     mgr = BackupPowerManager("SUPERCAP")
     mgr.update_telemetry(voltage=16.0, current=5.0, temperature=20.0, tether_connected=True)
     mgr.update_telemetry(voltage=16.0, current=5.0, temperature=20.0, tether_connected=False)
@@ -104,6 +110,7 @@ def test_time_remaining_never_negative():
 # ---------------------------------------------------------------------------
 # is_emergency_time_critical
 # ---------------------------------------------------------------------------
+
 
 def test_not_critical_in_standby():
     mgr = BackupPowerManager("HYBRID")
@@ -116,6 +123,7 @@ def test_critical_detected_near_end(monkeypatch):
     mgr.update_telemetry(voltage=16.0, current=5.0, temperature=20.0, tether_connected=False)
     # Подделаем _emergency_flight_start так, чтобы осталось 5 с
     import time
+
     mgr._emergency_flight_start = time.monotonic() - (mgr._max_flight_sec - 5.0)
     assert mgr.is_emergency_time_critical is True
 
@@ -123,6 +131,7 @@ def test_critical_detected_near_end(monkeypatch):
 # ---------------------------------------------------------------------------
 # is_ready
 # ---------------------------------------------------------------------------
+
 
 def test_is_ready_in_standby_full_charge():
     mgr = BackupPowerManager("LIPO")
@@ -141,6 +150,7 @@ def test_not_ready_when_depleted():
 # get_status_report
 # ---------------------------------------------------------------------------
 
+
 def test_status_report_keys():
     mgr = BackupPowerManager("HYBRID")
     report = mgr.get_status_report()
@@ -151,6 +161,7 @@ def test_status_report_keys():
 # ---------------------------------------------------------------------------
 # Simple property getters
 # ---------------------------------------------------------------------------
+
 
 def test_backup_type_property():
     mgr = BackupPowerManager("SUPERCAP")
@@ -171,6 +182,7 @@ def test_weight_kg_property_hybrid():
 # ---------------------------------------------------------------------------
 # _check_health temperature branches (LIPO/HYBRID)
 # ---------------------------------------------------------------------------
+
 
 def test_check_health_overheat_reduces_health():
     mgr = BackupPowerManager("LIPO")
@@ -197,6 +209,7 @@ def test_check_health_supercap_ignores_temperature():
 # ---------------------------------------------------------------------------
 # request_emergency_landing
 # ---------------------------------------------------------------------------
+
 
 def test_request_emergency_landing_when_not_active():
     mgr = BackupPowerManager("HYBRID")
