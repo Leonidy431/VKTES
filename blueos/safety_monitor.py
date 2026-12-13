@@ -40,37 +40,39 @@ class SafetyState(enum.Enum):
 
 class FaultType(enum.Enum):
     NONE = "NONE"
-    GROUND_FAULT = "GROUND_FAULT"           # Ток утечки (GFCI)
+    GROUND_FAULT = "GROUND_FAULT"  # Ток утечки (GFCI)
     INSULATION_DEGRADED = "INSULATION_DEGRADED"  # Ухудшение изоляции
-    INSULATION_FAILURE = "INSULATION_FAILURE"     # Пробой изоляции
-    ARC_DETECTED = "ARC_DETECTED"           # Электрическая дуга
-    VOLTAGE_IMBALANCE = "VOLTAGE_IMBALANCE" # Дисбаланс жил кабеля
-    OVERCURRENT = "OVERCURRENT"             # Превышение тока
-    OVERVOLTAGE = "OVERVOLTAGE"             # Превышение напряжения
-    TETHER_DISCONNECT = "TETHER_DISCONNECT" # Обрыв кабеля
-    CONTACTOR_FAILURE = "CONTACTOR_FAILURE" # Отказ контактора
+    INSULATION_FAILURE = "INSULATION_FAILURE"  # Пробой изоляции
+    ARC_DETECTED = "ARC_DETECTED"  # Электрическая дуга
+    VOLTAGE_IMBALANCE = "VOLTAGE_IMBALANCE"  # Дисбаланс жил кабеля
+    OVERCURRENT = "OVERCURRENT"  # Превышение тока
+    OVERVOLTAGE = "OVERVOLTAGE"  # Превышение напряжения
+    TETHER_DISCONNECT = "TETHER_DISCONNECT"  # Обрыв кабеля
+    CONTACTOR_FAILURE = "CONTACTOR_FAILURE"  # Отказ контактора
     GROUND_ROD_MISSING = "GROUND_ROD_MISSING"  # Нет заземления
 
 
 @dataclass
 class SafetyTelemetry:
     """Данные датчиков безопасности."""
-    leakage_current_ma: float = 0.0       # мА — ток утечки на землю
+
+    leakage_current_ma: float = 0.0  # мА — ток утечки на землю
     insulation_resistance_kohm: float = 999.0  # кОм — сопротивление изоляции
-    arc_frequency_khz: float = 0.0        # кГц — частота помех (дуга)
-    arc_energy_level: float = 0.0         # 0–1 — уровень энергии дуги
-    line_voltage_positive: float = 0.0    # В — напряжение + жилы
-    line_voltage_negative: float = 0.0    # В — напряжение − жилы
-    line_current_a: float = 0.0           # А — ток в линии
-    tether_continuity: bool = True        # Целостность кабеля
-    ground_rod_connected: bool = True     # Заземление подключено
-    contactor_closed: bool = False        # Контактор замкнут
-    shield_current_ma: float = 0.0        # мА — ток в экране кабеля
+    arc_frequency_khz: float = 0.0  # кГц — частота помех (дуга)
+    arc_energy_level: float = 0.0  # 0–1 — уровень энергии дуги
+    line_voltage_positive: float = 0.0  # В — напряжение + жилы
+    line_voltage_negative: float = 0.0  # В — напряжение − жилы
+    line_current_a: float = 0.0  # А — ток в линии
+    tether_continuity: bool = True  # Целостность кабеля
+    ground_rod_connected: bool = True  # Заземление подключено
+    contactor_closed: bool = False  # Контактор замкнут
+    shield_current_ma: float = 0.0  # мА — ток в экране кабеля
 
 
 @dataclass
 class SafetyEvent:
     """Событие безопасности для журнала."""
+
     timestamp: float
     fault_type: FaultType
     severity: SafetyState
@@ -157,12 +159,21 @@ class SafetyMonitor:
         # 3. Сопротивление изоляции
         r = self._telemetry.insulation_resistance_kohm
         ok = r >= config.SAFETY_INSULATION_MIN_KOHM
-        checks.append((ok, f"Изоляция {r:.0f} кОм" if ok else f"ИЗОЛЯЦИЯ {r:.0f} кОм < {config.SAFETY_INSULATION_MIN_KOHM} кОм"))
+        checks.append(
+            (
+                ok,
+                f"Изоляция {r:.0f} кОм"
+                if ok
+                else f"ИЗОЛЯЦИЯ {r:.0f} кОм < {config.SAFETY_INSULATION_MIN_KOHM} кОм",
+            )
+        )
 
         # 4. Отсутствие тока утечки (при выключенном питании)
         leak = self._telemetry.leakage_current_ma
         ok = leak < 1.0
-        checks.append((ok, f"Утечка {leak:.1f} мА" if ok else f"УТЕЧКА {leak:.1f} мА (питание выкл!)"))
+        checks.append(
+            (ok, f"Утечка {leak:.1f} мА" if ok else f"УТЕЧКА {leak:.1f} мА (питание выкл!)")
+        )
 
         all_ok = all(c[0] for c in checks)
         report = " | ".join(c[1] for c in checks)
@@ -172,7 +183,10 @@ class SafetyMonitor:
         else:
             logger.critical("Pre-power check FAILED: %s", report)
             self._record_event(
-                FaultType.NONE, SafetyState.FAULT, 0, 0,
+                FaultType.NONE,
+                SafetyState.FAULT,
+                0,
+                0,
                 f"Pre-power check failed: {report}",
                 "Подача питания заблокирована",
             )
@@ -325,7 +339,8 @@ class SafetyMonitor:
         if in_range and t.arc_energy_level > 0.3:
             self._set_warning(
                 FaultType.ARC_DETECTED,
-                t.arc_energy_level, 0.7,
+                t.arc_energy_level,
+                0.7,
                 f"Подозрение на дугу: {t.arc_frequency_khz:.0f} кГц",
             )
 
@@ -396,7 +411,11 @@ class SafetyMonitor:
     # ------------------------------------------------------------------
 
     def _set_warning(
-        self, fault: FaultType, value: float, threshold: float, message: str,
+        self,
+        fault: FaultType,
+        value: float,
+        threshold: float,
+        message: str,
     ) -> None:
         if self._state == SafetyState.SHUTDOWN:
             return
@@ -447,8 +466,14 @@ def get_voltage_alternatives() -> list[dict[str, Any]]:
             "current_a": 37.5,
             "losses_v": 20,
             "safety_class": "ВЫСОКОЕ НАПРЯЖЕНИЕ",
-            "requires": ["GFCI 30мА", "IMD", "AFCI", "Power Dump",
-                         "Дугогасящий контактор", "Заземление"],
+            "requires": [
+                "GFCI 30мА",
+                "IMD",
+                "AFCI",
+                "Power Dump",
+                "Дугогасящий контактор",
+                "Заземление",
+            ],
             "pros": "Тонкий лёгкий кабель, низкие потери",
             "cons": "Летальное напряжение, сложная защита",
             "reference": "Elistair Orion (≥400В, серверный rack)",

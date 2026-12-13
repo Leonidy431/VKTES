@@ -22,18 +22,20 @@ logger = logging.getLogger(__name__)
 @dataclass
 class Waypoint:
     """Точка маршрута."""
-    x: float                # м
-    y: float                # м
-    heading: float = 0.0    # рад — курс дрона
-    speed: float = 0.5      # м/с — скорость движения
+
+    x: float  # м
+    y: float  # м
+    heading: float = 0.0  # рад — курс дрона
+    speed: float = 0.5  # м/с — скорость движения
     is_bulldozer: bool = True  # Режим толкания (True) или перелёт (False)
 
 
 @dataclass
 class Lane:
     """Одна дорожка (полоса) очистки."""
+
     waypoints: list[Waypoint] = field(default_factory=list)
-    direction_deg: float = 0.0   # градусов — направление толкания снега
+    direction_deg: float = 0.0  # градусов — направление толкания снега
     length_m: float = 0.0
 
     @property
@@ -44,9 +46,10 @@ class Lane:
 @dataclass
 class CleaningPlan:
     """Полный план очистки крыши."""
+
     lanes: list[Lane] = field(default_factory=list)
     total_area_m2: float = 0.0
-    estimated_cycles: int = 0       # Количество циклов BURST
+    estimated_cycles: int = 0  # Количество циклов BURST
     estimated_total_time_min: float = 0.0
 
     @property
@@ -123,7 +126,9 @@ class PlannerModule:
 
         logger.info(
             "План очистки: %d дорожек, %d циклов, ~%.0f мин",
-            len(lanes), estimated_cycles, self._plan.estimated_total_time_min,
+            len(lanes),
+            estimated_cycles,
+            self._plan.estimated_total_time_min,
         )
         return self._plan
 
@@ -163,7 +168,8 @@ class PlannerModule:
 
         logger.info(
             "Направление толкания: %.1f° (к ближайшему краю на %.1f м)",
-            math.degrees(best_angle), min_dist,
+            math.degrees(best_angle),
+            min_dist,
         )
         return best_angle
 
@@ -227,16 +233,13 @@ class PlannerModule:
                 start_y, end_y = end_y, start_y
 
             # Проверка безопасности точек
-            if (self._perception.is_point_safe(start_x, start_y) and
-                    self._perception.is_point_safe(end_x, end_y)):
+            if self._perception.is_point_safe(start_x, start_y) and self._perception.is_point_safe(
+                end_x, end_y
+            ):
                 lane = Lane(
                     waypoints=[
-                        Waypoint(x=start_x, y=start_y,
-                                 heading=push_direction,
-                                 is_bulldozer=True),
-                        Waypoint(x=end_x, y=end_y,
-                                 heading=push_direction,
-                                 is_bulldozer=True),
+                        Waypoint(x=start_x, y=start_y, heading=push_direction, is_bulldozer=True),
+                        Waypoint(x=end_x, y=end_y, heading=push_direction, is_bulldozer=True),
                     ],
                     direction_deg=math.degrees(push_direction),
                     length_m=lane_length,

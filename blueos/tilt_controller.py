@@ -31,10 +31,10 @@ logger = logging.getLogger(__name__)
 
 
 class SnowType(enum.Enum):
-    POWDER = "POWDER"        # Рыхлый, 200 кг/м³
-    SETTLED = "SETTLED"      # Слежавшийся, 350 кг/м³
-    WET = "WET"              # Мокрый, 500+ кг/м³
-    ICE = "ICE"              # Наледь
+    POWDER = "POWDER"  # Рыхлый, 200 кг/м³
+    SETTLED = "SETTLED"  # Слежавшийся, 350 кг/м³
+    WET = "WET"  # Мокрый, 500+ кг/м³
+    ICE = "ICE"  # Наледь
     UNKNOWN = "UNKNOWN"
 
 
@@ -82,9 +82,7 @@ class TiltController:
 
     def set_target(self, angle_deg: float) -> None:
         """Установить целевой угол наклона (кламп к [TILT_MIN_DEG, TILT_MAX_DEG])."""
-        self._target_angle_deg = max(
-            config.TILT_MIN_DEG, min(config.TILT_MAX_DEG, angle_deg)
-        )
+        self._target_angle_deg = max(config.TILT_MIN_DEG, min(config.TILT_MAX_DEG, angle_deg))
 
     def get_thrust_components(self, angle_deg: float) -> tuple[float, float]:
         """Горизонтальная и вертикальная составляющие тяги при заданном угле (кгс)."""
@@ -137,7 +135,9 @@ class TiltController:
             angle += stall_boost
             logger.warning(
                 "Стагнация: скорость %.2f м/с, ток %.0f А → угол +%.1f°",
-                ground_speed_ms, motor_current_a, stall_boost,
+                ground_speed_ms,
+                motor_current_a,
+                stall_boost,
             )
 
         # 4. Ограничение
@@ -153,7 +153,8 @@ class TiltController:
             angle = config.TILT_MAX_DEG  # Уже на пределе
             logger.warning(
                 "Вертикальная тяга на пределе: %.1f кгс при %.0f°",
-                vertical, angle,
+                vertical,
+                angle,
             )
 
         self._target_angle_deg = angle
@@ -219,16 +220,17 @@ class TiltController:
         с расчётным сопротивлением.
         """
         resistance = self.estimate_resistance(snow_type, depth_mm)
-        max_horizontal = config.MAX_STATIC_THRUST_KGF * math.sin(
-            math.radians(config.TILT_MAX_DEG)
-        )
+        max_horizontal = config.MAX_STATIC_THRUST_KGF * math.sin(math.radians(config.TILT_MAX_DEG))
         feasible = max_horizontal > resistance * 1.2  # запас 20%
 
         if not feasible:
             logger.warning(
                 "Снег не по силам: %s, глубина %.0f мм, "
                 "сопротивление %.1f кгс > макс. тяга %.1f кгс",
-                snow_type.value, depth_mm, resistance, max_horizontal,
+                snow_type.value,
+                depth_mm,
+                resistance,
+                max_horizontal,
             )
 
         return feasible

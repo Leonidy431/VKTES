@@ -28,11 +28,11 @@ logger = logging.getLogger(__name__)
 
 
 class BackupState(enum.Enum):
-    STANDBY = "STANDBY"            # Резерв заряжен и готов
-    ACTIVE = "ACTIVE"              # Резерв питает дрон (обрыв кабеля)
-    CHARGING = "CHARGING"          # Зарядка от основной шины
-    DEPLETED = "DEPLETED"          # Разряжен
-    FAULT = "FAULT"                # Неисправность
+    STANDBY = "STANDBY"  # Резерв заряжен и готов
+    ACTIVE = "ACTIVE"  # Резерв питает дрон (обрыв кабеля)
+    CHARGING = "CHARGING"  # Зарядка от основной шины
+    DEPLETED = "DEPLETED"  # Разряжен
+    FAULT = "FAULT"  # Неисправность
 
 
 class BackupType(enum.Enum):
@@ -72,11 +72,10 @@ class BackupPowerManager:
         # Расчёт параметров по типу
         if self._type == BackupType.LIPO:
             self._nominal_voltage = config.BACKUP_LIPO_CELLS * 3.7  # 22.2В
-            self._max_voltage = config.BACKUP_LIPO_CELLS * 4.2       # 25.2В
-            self._min_voltage = config.BACKUP_LIPO_CELLS * 3.3       # 19.8В
+            self._max_voltage = config.BACKUP_LIPO_CELLS * 4.2  # 25.2В
+            self._min_voltage = config.BACKUP_LIPO_CELLS * 3.3  # 19.8В
             self._capacity_wh = (
-                config.BACKUP_LIPO_CAPACITY_MAH / 1000.0
-                * self._nominal_voltage
+                config.BACKUP_LIPO_CAPACITY_MAH / 1000.0 * self._nominal_voltage
             )  # ~111 Вт·ч
             self._weight_kg = config.BACKUP_LIPO_WEIGHT_KG
             self._max_flight_sec = min(
@@ -89,10 +88,12 @@ class BackupPowerManager:
             # V_max = N × V_single = 6 × 2.7 = 16.2 В
             # E = 0.5 × C × V² = 0.5 × 500 × 16.2² = 65 610 Дж ≈ 18.2 Вт·ч
             cap_series = config.BACKUP_SUPERCAP_F / config.BACKUP_SUPERCAP_SERIES  # 500 Ф
-            self._nominal_voltage = config.BACKUP_SUPERCAP_V * config.BACKUP_SUPERCAP_SERIES  # 16.2 В
+            self._nominal_voltage = (
+                config.BACKUP_SUPERCAP_V * config.BACKUP_SUPERCAP_SERIES
+            )  # 16.2 В
             self._max_voltage = self._nominal_voltage
             self._min_voltage = self._nominal_voltage * 0.5  # 8.1 В (нижняя граница)
-            self._capacity_wh = (0.5 * cap_series * self._nominal_voltage ** 2) / 3600.0
+            self._capacity_wh = (0.5 * cap_series * self._nominal_voltage**2) / 3600.0
             self._weight_kg = 0.5 * config.BACKUP_SUPERCAP_SERIES
             # ~13с при 5 кВт (65 610 Дж / 5000 Вт) — короче, чем LiPo!
             self._max_flight_sec = (self._capacity_wh * 3600.0) / self._HOVER_POWER_W
@@ -101,10 +102,7 @@ class BackupPowerManager:
             self._nominal_voltage = config.BACKUP_LIPO_CELLS * 3.7
             self._max_voltage = config.BACKUP_LIPO_CELLS * 4.2
             self._min_voltage = config.BACKUP_LIPO_CELLS * 3.3
-            self._capacity_wh = (
-                config.BACKUP_LIPO_CAPACITY_MAH / 1000.0
-                * self._nominal_voltage
-            )
+            self._capacity_wh = config.BACKUP_LIPO_CAPACITY_MAH / 1000.0 * self._nominal_voltage
             self._weight_kg = config.BACKUP_LIPO_WEIGHT_KG + 0.3  # +ионистор
             self._max_flight_sec = min(
                 (self._capacity_wh * 3600.0) / self._HOVER_POWER_W,
@@ -153,10 +151,7 @@ class BackupPowerManager:
     @property
     def is_emergency_time_critical(self) -> bool:
         """Осталось менее 10 секунд аварийного полёта."""
-        return (
-            self._state == BackupState.ACTIVE
-            and self.emergency_time_remaining_sec < 10.0
-        )
+        return self._state == BackupState.ACTIVE and self.emergency_time_remaining_sec < 10.0
 
     def update_telemetry(
         self,
@@ -176,10 +171,13 @@ class BackupPowerManager:
 
         # Оценка оставшейся ёмкости
         if self._max_voltage > self._min_voltage:
-            self._capacity_remaining_pct = max(0.0, min(100.0,
-                (voltage - self._min_voltage)
-                / (self._max_voltage - self._min_voltage) * 100.0
-            ))
+            self._capacity_remaining_pct = max(
+                0.0,
+                min(
+                    100.0,
+                    (voltage - self._min_voltage) / (self._max_voltage - self._min_voltage) * 100.0,
+                ),
+            )
 
         # Детекция обрыва кабеля → переключение на резерв
         if self._tether_was_connected and not tether_connected:
@@ -207,8 +205,7 @@ class BackupPowerManager:
         self._emergency_flight_start = time.monotonic()
 
         logger.critical(
-            "ПЕРЕКЛЮЧЕНИЕ НА РЕЗЕРВ: %s | Тип=%s, V=%.1fВ, "
-            "Ёмкость=%.0f%%, Время полёта=%.0f с",
+            "ПЕРЕКЛЮЧЕНИЕ НА РЕЗЕРВ: %s | Тип=%s, V=%.1fВ, Ёмкость=%.0f%%, Время полёта=%.0f с",
             reason,
             self._type.value,
             self._voltage,
@@ -244,8 +241,7 @@ class BackupPowerManager:
         if self._state == BackupState.ACTIVE:
             remaining = self.emergency_time_remaining_sec
             logger.critical(
-                "BACKUP → MainController: АВАРИЙНАЯ ПОСАДКА! "
-                "Осталось %.0f с на резерве",
+                "BACKUP → MainController: АВАРИЙНАЯ ПОСАДКА! Осталось %.0f с на резерве",
                 remaining,
             )
             return True

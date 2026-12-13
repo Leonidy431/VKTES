@@ -18,19 +18,26 @@ from blueos import config
 # Проценты и доли
 # ---------------------------------------------------------------------------
 
-@pytest.mark.parametrize("value", [
-    config.BURST_PULSE_THROTTLE_HIGH,
-    config.BURST_PULSE_THROTTLE_LOW,
-    config.HOVER_BLOW_THROTTLE_PCT,
-])
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        config.BURST_PULSE_THROTTLE_HIGH,
+        config.BURST_PULSE_THROTTLE_LOW,
+        config.HOVER_BLOW_THROTTLE_PCT,
+    ],
+)
 def test_percent_constants_in_range(value):
     assert 0.0 <= value <= 100.0
 
 
-@pytest.mark.parametrize("value", [
-    config.ONBOARD_CONVERTER_EFFICIENCY,
-    config.THERMAL_MIN_CONFIDENCE_FOR_HOVER_BLOW,
-])
+@pytest.mark.parametrize(
+    "value",
+    [
+        config.ONBOARD_CONVERTER_EFFICIENCY,
+        config.THERMAL_MIN_CONFIDENCE_FOR_HOVER_BLOW,
+    ],
+)
 def test_fraction_constants_in_unit_interval(value):
     assert 0.0 <= value <= 1.0
 
@@ -42,6 +49,7 @@ def test_burst_pulse_high_above_low():
 # ---------------------------------------------------------------------------
 # Тяга и наклон
 # ---------------------------------------------------------------------------
+
 
 def test_tilt_bounds_ordered():
     assert 0.0 <= config.TILT_MIN_DEG < config.TILT_MAX_DEG <= 90.0
@@ -101,6 +109,7 @@ def test_snow_resistance_increases_with_density():
 # Энергосистема / напряжения
 # ---------------------------------------------------------------------------
 
+
 def test_voltage_thresholds_ordered():
     assert (
         config.VOLTAGE_EMERGENCY
@@ -122,6 +131,7 @@ def test_energy_positive():
 # ---------------------------------------------------------------------------
 # Электробезопасность
 # ---------------------------------------------------------------------------
+
 
 def test_gfci_thresholds_positive():
     assert config.SAFETY_GFCI_TRIP_MA > 0.0
@@ -149,6 +159,7 @@ def test_alt_voltages_below_tether_voltage():
 # Тепловизор
 # ---------------------------------------------------------------------------
 
+
 def test_thermal_temp_ranges_ordered():
     fresh_lo, fresh_hi = config.THERMAL_SNOW_TEMP_FRESH_C
     wet_lo, wet_hi = config.THERMAL_SNOW_TEMP_WET_C
@@ -164,6 +175,7 @@ def test_thermal_deltas_positive():
 # ---------------------------------------------------------------------------
 # Резервное питание
 # ---------------------------------------------------------------------------
+
 
 def test_backup_type_is_known():
     assert config.BACKUP_TYPE in ("LIPO", "SUPERCAP", "HYBRID")
@@ -184,12 +196,16 @@ def test_backup_emergency_flight_positive():
 # Частоты и таймауты
 # ---------------------------------------------------------------------------
 
-@pytest.mark.parametrize("hz", [
-    config.TELEMETRY_RATE_HZ,
-    config.PERCEPTION_RATE_HZ,
-    config.SAFETY_CHECK_RATE_HZ,
-    config.THERMAL_FPS,
-])
+
+@pytest.mark.parametrize(
+    "hz",
+    [
+        config.TELEMETRY_RATE_HZ,
+        config.PERCEPTION_RATE_HZ,
+        config.SAFETY_CHECK_RATE_HZ,
+        config.THERMAL_FPS,
+    ],
+)
 def test_rates_positive(hz):
     assert hz > 0
 
@@ -202,6 +218,7 @@ def test_burst_and_charge_durations_positive():
 # ---------------------------------------------------------------------------
 # Высоты — здравый порядок (зависание < перелёт < облёт)
 # ---------------------------------------------------------------------------
+
 
 def test_altitude_ordering():
     assert (
@@ -219,6 +236,7 @@ def test_hover_blow_max_snow_depth_positive():
 # ---------------------------------------------------------------------------
 # Геозабор и физическая платформа
 # ---------------------------------------------------------------------------
+
 
 def test_geofence_margin_positive():
     assert config.GEOFENCE_MARGIN_M > 0.0

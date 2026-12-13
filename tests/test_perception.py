@@ -16,6 +16,7 @@ SQUARE = [(0.0, 0.0), (10.0, 0.0), (10.0, 10.0), (0.0, 10.0)]
 # Obstacle
 # ---------------------------------------------------------------------------
 
+
 def test_obstacle_defaults():
     obs = Obstacle(x=1.0, y=2.0, radius=0.5)
     assert obs.label == ""
@@ -29,6 +30,7 @@ def test_obstacle_with_label():
 # ---------------------------------------------------------------------------
 # RoofBoundary
 # ---------------------------------------------------------------------------
+
 
 def test_roof_boundary_empty_invalid():
     roof = RoofBoundary()
@@ -69,6 +71,7 @@ def test_roof_boundary_area_invalid():
 # SnowLayer
 # ---------------------------------------------------------------------------
 
+
 def test_snow_layer_defaults():
     layer = SnowLayer(x=1.0, y=2.0, depth_mm=50.0)
     assert layer.surface == "snow"
@@ -77,6 +80,7 @@ def test_snow_layer_defaults():
 # ---------------------------------------------------------------------------
 # PerceptionModule
 # ---------------------------------------------------------------------------
+
 
 @pytest.fixture
 def perception():
@@ -141,6 +145,7 @@ def test_estimate_snow_depth_updates_snow_grid_property(perception):
 # is_point_safe
 # ---------------------------------------------------------------------------
 
+
 def test_is_point_safe_no_roof_defined(perception):
     # Roof invalid → contains() always False in RoofBoundary, but is_point_safe
     # only checks contains when roof.is_valid — with no roof, considered safe
@@ -173,12 +178,14 @@ def test_is_point_safe_too_close_to_roof_edge(perception):
     perception._roof = RoofBoundary(vertices=SQUARE)
     # Inside the polygon, but within MIN_ROOF_EDGE_DISTANCE_M of the edge.
     from blueos import config
+
     assert perception.is_point_safe(0.1, 5.0) is False
     assert config.MIN_ROOF_EDGE_DISTANCE_M > 0.1
 
 
 def test_is_point_safe_beyond_tether_reach(perception):
     from blueos import config
+
     # No roof set, so only the tether-reach check applies.
     far = config.TETHER_LENGTH_M + 10.0
     assert perception.is_point_safe(far, 0.0) is False

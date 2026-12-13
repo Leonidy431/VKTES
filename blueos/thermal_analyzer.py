@@ -36,21 +36,23 @@ logger = logging.getLogger(__name__)
 @dataclass
 class ThermalPixel:
     """Одна точка тепловой карты."""
-    x: int                   # пиксель
-    y: int                   # пиксель
-    temperature_c: float     # °C
-    classification: str = "" # "snow", "ice", "pipe", "vent", "edge", "clear"
+
+    x: int  # пиксель
+    y: int  # пиксель
+    temperature_c: float  # °C
+    classification: str = ""  # "snow", "ice", "pipe", "vent", "edge", "clear"
 
 
 @dataclass
 class ThermalRegion:
     """Регион с однородной тепловой сигнатурой."""
-    label: str               # Тип: "powder", "settled", "wet", "ice", "obstacle"
-    center_x: float          # м (в координатах крыши)
-    center_y: float          # м
-    area_m2: float           # м²
-    mean_temp_c: float       # °C — средняя температура
-    std_temp_c: float        # °C — стандартное отклонение
+
+    label: str  # Тип: "powder", "settled", "wet", "ice", "obstacle"
+    center_x: float  # м (в координатах крыши)
+    center_y: float  # м
+    area_m2: float  # м²
+    mean_temp_c: float  # °C — средняя температура
+    std_temp_c: float  # °C — стандартное отклонение
     snow_type: SnowType = SnowType.UNKNOWN
     confidence: float = 0.0  # 0–1
 
@@ -58,24 +60,26 @@ class ThermalRegion:
 @dataclass
 class HiddenObstacle:
     """Скрытое под снегом препятствие (обнаружено тепловизором)."""
-    x: float                 # м
-    y: float                 # м
-    radius: float            # м — оценочный радиус
-    obstacle_type: str       # "pipe", "vent", "electrical", "unknown"
-    delta_temp_c: float      # °C — разница с окружающим снегом
+
+    x: float  # м
+    y: float  # м
+    radius: float  # м — оценочный радиус
+    obstacle_type: str  # "pipe", "vent", "electrical", "unknown"
+    delta_temp_c: float  # °C — разница с окружающим снегом
     confidence: float = 0.0
 
 
 @dataclass
 class SnowAssessment:
     """Комплексная оценка снежного покрова."""
+
     dominant_type: SnowType
     mean_depth_mm: float
     mean_density_kg_m3: float
-    coverage_percent: float                    # % площади покрытой снегом
+    coverage_percent: float  # % площади покрытой снегом
     regions: list[ThermalRegion] = field(default_factory=list)
     hidden_obstacles: list[HiddenObstacle] = field(default_factory=list)
-    recommended_mode: str = "BULLDOZER"        # "BULLDOZER" | "HOVER_BLOW" | "SKIP"
+    recommended_mode: str = "BULLDOZER"  # "BULLDOZER" | "HOVER_BLOW" | "SKIP"
     recommended_tilt_deg: float = 20.0
 
 
@@ -179,14 +183,19 @@ class ThermalAnalyzer:
             logger.info(
                 "Thermal #%d: тип=%s, глубина=%.0fмм, плотность=%.0f кг/м³, "
                 "режим=%s, скрытых препятствий=%d",
-                self._frame_count, dominant.value, lidar_depth_mm,
-                density, mode, len(hidden),
+                self._frame_count,
+                dominant.value,
+                lidar_depth_mm,
+                density,
+                mode,
+                len(hidden),
             )
 
         return assessment
 
     def _segment_thermal_map(
-        self, thermal_frame: list[list[float]] | None,
+        self,
+        thermal_frame: list[list[float]] | None,
     ) -> list[ThermalRegion]:
         """
         Сегментация тепловой карты (через Hailo YOLOv8-seg).
@@ -198,14 +207,17 @@ class ThermalAnalyzer:
         """
         # Заглушка: возвращаем один регион на весь кадр
         if not thermal_frame:
-            return [ThermalRegion(
-                label="full_frame",
-                center_x=0, center_y=0,
-                area_m2=100.0,
-                mean_temp_c=self._ambient_temp_c + 2,
-                std_temp_c=1.5,
-                confidence=0.8,
-            )]
+            return [
+                ThermalRegion(
+                    label="full_frame",
+                    center_x=0,
+                    center_y=0,
+                    area_m2=100.0,
+                    mean_temp_c=self._ambient_temp_c + 2,
+                    std_temp_c=1.5,
+                    confidence=0.8,
+                )
+            ]
 
         # Реальная логика: кластеризация по температуре
         all_temps = [t for row in thermal_frame for t in row]
@@ -215,14 +227,17 @@ class ThermalAnalyzer:
         mean_t = sum(all_temps) / len(all_temps)
         std_t = math.sqrt(sum((t - mean_t) ** 2 for t in all_temps) / len(all_temps))
 
-        return [ThermalRegion(
-            label="main",
-            center_x=0, center_y=0,
-            area_m2=100.0,
-            mean_temp_c=mean_t,
-            std_temp_c=std_t,
-            confidence=0.85,
-        )]
+        return [
+            ThermalRegion(
+                label="main",
+                center_x=0,
+                center_y=0,
+                area_m2=100.0,
+                mean_temp_c=mean_t,
+                std_temp_c=std_t,
+                confidence=0.85,
+            )
+        ]
 
     def _classify_region(self, region: ThermalRegion) -> SnowType:
         """
@@ -293,23 +308,27 @@ class ThermalAnalyzer:
                 delta = t - mean_temp
 
                 if delta >= config.THERMAL_VENT_DELTA_C:
-                    obstacles.append(HiddenObstacle(
-                        x=c / cols * 10.0,  # Нормализация в метры (условно)
-                        y=r / rows * 10.0,
-                        radius=0.5,
-                        obstacle_type="vent",
-                        delta_temp_c=delta,
-                        confidence=min(1.0, delta / 15.0),
-                    ))
+                    obstacles.append(
+                        HiddenObstacle(
+                            x=c / cols * 10.0,  # Нормализация в метры (условно)
+                            y=r / rows * 10.0,
+                            radius=0.5,
+                            obstacle_type="vent",
+                            delta_temp_c=delta,
+                            confidence=min(1.0, delta / 15.0),
+                        )
+                    )
                 elif delta >= config.THERMAL_PIPE_DELTA_C:
-                    obstacles.append(HiddenObstacle(
-                        x=c / cols * 10.0,
-                        y=r / rows * 10.0,
-                        radius=0.3,
-                        obstacle_type="pipe",
-                        delta_temp_c=delta,
-                        confidence=min(1.0, delta / 10.0),
-                    ))
+                    obstacles.append(
+                        HiddenObstacle(
+                            x=c / cols * 10.0,
+                            y=r / rows * 10.0,
+                            radius=0.3,
+                            obstacle_type="pipe",
+                            delta_temp_c=delta,
+                            confidence=min(1.0, delta / 10.0),
+                        )
+                    )
 
         if obstacles:
             logger.info(
@@ -356,10 +375,7 @@ class ThermalAnalyzer:
     def _estimate_coverage(regions: list[ThermalRegion]) -> float:
         """Оценка процента покрытия снегом."""
         total_area = sum(r.area_m2 for r in regions)
-        snow_area = sum(
-            r.area_m2 for r in regions
-            if r.snow_type != SnowType.UNKNOWN
-        )
+        snow_area = sum(r.area_m2 for r in regions if r.snow_type != SnowType.UNKNOWN)
         if total_area <= 0:
             return 0.0
         return (snow_area / total_area) * 100.0
