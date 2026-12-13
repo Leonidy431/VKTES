@@ -1,0 +1,43 @@
+Info    : Running 'gmsh -3 comb.geo -format msh2 -o comb.msh' [Gmsh 4.12.1, 1 node, max. 1 thread]
+Info    : Started on Sun Dec 13 11:34:28 2026
+Info    : Reading 'comb.geo'...
+Info    : Done reading 'comb.geo'
+Info    : Meshing 1D...
+Info    : [  0%] Meshing curve 1 (Ellipse)
+Info    : [ 10%] Meshing curve 2 (Line)
+Info    : [ 20%] Meshing curve 3 (Line)
+Info    : [ 20%] Meshing curve 4 (Line)
+Info    : [ 30%] Meshing curve 5 (Line)
+Info    : [ 30%] Meshing curve 6 (Line)
+Info    : [ 40%] Meshing curve 7 (Extruded)
+Info    : [ 40%] Meshing curve 8 (Extruded)
+Info    : [ 50%] Meshing curve 9 (Extruded)
+Info    : [ 50%] Meshing curve 10 (Extruded)
+Info    : [ 60%] Meshing curve 11 (Extruded)
+Info    : [ 70%] Meshing curve 12 (Extruded)
+Info    : [ 70%] Meshing curve 13 (Extruded)
+Info    : [ 80%] Meshing curve 14 (Extruded)
+Info    : [ 80%] Meshing curve 15 (Extruded)
+Info    : [ 90%] Meshing curve 16 (Extruded)
+Info    : [ 90%] Meshing curve 17 (Extruded)
+Info    : [100%] Meshing curve 18 (Extruded)
+Info    : Done meshing 1D (Wall 0.00949345s, CPU 0.009157s)
+Info    : Meshing 2D...
+Info    : [  0%] Meshing surface 3 (Plane, Frontal-Delaunay)
+Info    : [ 20%] Meshing surface 4 (Extruded)
+Info    : [ 30%] Meshing surface 5 (Extruded)
+Info    : [ 40%] Meshing surface 6 (Extruded)
+Info    : [ 50%] Meshing surface 7 (Extruded)
+Info    : [ 70%] Meshing surface 8 (Extruded)
+Info    : [ 80%] Meshing surface 9 (Extruded)
+Info    : [ 90%] Meshing surface 10 (Extruded)
+Info    : Done meshing 2D (Wall 0.0600948s, CPU 0.055836s)
+Info    : Meshing 3D...
+Info    : Meshing volume 1 (Extruded)
+Info    : Done meshing 3D (Wall 0.0311594s, CPU 0.030742s)
+Info    : Optimizing mesh...
+Info    : Done optimizing mesh (Wall 0.000254819s, CPU 0.000256s)
+Info    : 6278 nodes 18846 elements
+Info    : Writing 'comb.msh'...
+Info    : Done writing 'comb.msh'
+Info    : Stopped on Sun Dec 13 11:34:28 2026 (From start: Wall 0.126413s, CPU 0.138519s)
