@@ -40,7 +40,7 @@ module hub() { color("steelblue") translate([0, 0, core_z - hub_h/2]) cylinder(d
 module plane1_lift() {     // плоскость 1: горизонтальная несущая
     for (i = [0 : lift_n - 1]) rotate([0, 0, i * 360 / lift_n]) {
         color("black") translate([0, 0, core_z]) rotate([0, 90, 0]) cylinder(d = arm_d, h = lift_arm_r);
-        translate([lift_arm_r, 0, core_z]) rotate([(i % 2 == 0 ? 1 : -1) * lift_cant, lift_dihedral, 0]) { motor(motor_d, motor_h); translate([0, 0, motor_h + 8]) prop_disc(lift_prop_d); }
+        translate([lift_arm_r, 0, core_z]) rotate([(i % 2 == 0 ? 1 : -1) * lift_cant, -lift_dihedral, 0]) { motor(motor_d, motor_h); translate([0, 0, motor_h + 8]) prop_disc(lift_prop_d); }
     }
 }
 module planes2to5_side() { // плоскости 2–5: боковые, наклон side_tilt наружу (полная управляемость 6 DOF)
@@ -83,7 +83,13 @@ module gimbal_drive() {
     color("crimson") translate([0, sphere_r - 75, core_z]) rotate([90, 0, 0]) cylinder(d = 90, h = 70, center = true);
     color("crimson") translate([0, -(sphere_r - 75), core_z]) rotate([90, 0, 0]) cylinder(d = 60, h = 40, center = true);
 }
+// v4.2: третья ось кардана — рысканье ядра + слип-кольцо троса 400 В
+module yaw_axis() {
+    color("purple") translate([0, 0, core_z + hub_h/2]) cylinder(d = yaw_bearing_d, h = yaw_bearing_h);
+    color("orchid") translate([0, 0, core_z + hub_h/2 + yaw_bearing_h]) cylinder(d = slipring_d, h = slipring_h);
+}
 module assembly() {
+    yaw_axis();
     outer_sphere(); gimbal(); gimbal_drive(); cage_paddles(); hub(); plane1_lift(); planes2to5_side(); tether_mast();
     if (cutter_enabled) cutter_tier();
 }
