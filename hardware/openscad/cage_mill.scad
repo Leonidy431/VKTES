@@ -40,7 +40,7 @@ module hub() { color("steelblue") translate([0, 0, core_z - hub_h/2]) cylinder(d
 module plane1_lift() {     // плоскость 1: горизонтальная несущая
     for (i = [0 : lift_n - 1]) rotate([0, 0, i * 360 / lift_n]) {
         color("black") translate([0, 0, core_z]) rotate([0, 90, 0]) cylinder(d = arm_d, h = lift_arm_r);
-        translate([lift_arm_r, 0, core_z]) { motor(motor_d, motor_h); translate([0, 0, motor_h + 8]) prop_disc(lift_prop_d); }
+        translate([lift_arm_r, 0, core_z]) rotate([(i % 2 == 0 ? 1 : -1) * lift_cant, lift_dihedral, 0]) { motor(motor_d, motor_h); translate([0, 0, motor_h + 8]) prop_disc(lift_prop_d); }
     }
 }
 module planes2to5_side() { // плоскости 2–5: боковые, наклон side_tilt наружу (полная управляемость 6 DOF)
@@ -91,3 +91,4 @@ assembly();
 echo(str("D сферы, мм: ", 2 * sphere_r, "; зазор лопатки до кровли, мм: ", blade_z));
 echo(str("Окружная скорость лопатки, м/с: ", PI * cut_prop_d / 1000 * cut_rpm / 60));
 echo(str("v4: лопаток на сетке ", paddle_on_cage_n * len(cage_paddle_lats), ", кромка при рывке ±", swing_amp_deg, "° @", swing_hz, " Гц: v_max ≈ ", 2*PI*swing_hz*swing_amp_deg*PI/180*sphere_r/1000, " м/с"));
+echo(str("Вертикальная доля тяги при наклоне: ", cos(lift_cant)*cos(lift_dihedral), "; боковая доля: ", sin(lift_cant)));
