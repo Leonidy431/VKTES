@@ -73,16 +73,39 @@ module tether_mast() { color("red") translate([0, 0, core_z + hub_h/2]) cylinder
 
 // v4: лопатки на самой сетке — сгребают снег при качании сферы
 module cage_paddles() {
+    if (comb_full_cover) cage_combs_full();
+    else cage_paddles_rows();
+}
+// исходные ряды v4–v4.3 (сохранены)
+module cage_paddles_rows() {
     translate([0, 0, core_z]) for (i = [0 : paddle_on_cage_n - 1]) for (lat = cage_paddle_lats)
         rotate([0, 0, i * 360 / paddle_on_cage_n + (lat == cage_paddle_lats[0] ? 0 : 180 / paddle_on_cage_n)])
             rotate([0, -lat, 0]) translate([sphere_r - cage_paddle_h / 2, 0, 0])
                 if (comb_enabled) comb_paddle();
                 else color("black") cube([cage_paddle_h, cage_paddle_t, cage_paddle_w], center = true);
 }
+// v4.4: расчёски по всей сфере, зубья наружу; число в ряду ~ длина параллели / шаг
+module cage_combs_full() {
+    translate([0, 0, core_z]) for (lat = [comb_lat_min : comb_lat_step : comb_lat_max]) {
+        n = max(4, round(2 * PI * sphere_r * cos(lat) / comb_arc_spacing));
+        for (i = [0 : n - 1]) rotate([0, 0, i * 360 / n + (lat / comb_lat_step) % 2 * 180 / n])
+            rotate([0, -lat, 0]) translate([sphere_r + (comb_outward ? cage_paddle_h / 2 : -cage_paddle_h / 2), 0, 0])
+                rotate([0, comb_outward ? 180 : 0, 0]) comb_paddle();
+    }
+}
+// v4.4: гнездо защёлки: цилиндр шипа + кольцевая канавка под буртик
+module tine_socket() {
+    cylinder(d = tine_snap_d + clearance, h = tine_snap_h + eps);
+    translate([0, 0, tine_snap_h - 2]) cylinder(d = tine_snap_d + 2 * tine_snap_lip + clearance, h = 1.2);
+}
 // v4.3: лопатка-«расчёска»: корешок + гибкие зубья с круглыми концами вдоль радиуса
 module comb_paddle() {
     n = floor(cage_paddle_w / comb_pitch);
-    color("dimgray") translate([cage_paddle_h / 2 - comb_base_h / 2, 0, 0]) cube([comb_base_h, cage_paddle_t + 4, cage_paddle_w], center = true);
+    color("dimgray") difference() {
+        translate([cage_paddle_h / 2 - comb_base_h / 2, 0, 0]) cube([comb_base_h, cage_paddle_t + 4, cage_paddle_w], center = true);
+        for (k = [0 : n - 1]) translate([cage_paddle_h / 2 - comb_base_h - eps, 0, -cage_paddle_w / 2 + comb_pitch / 2 + k * comb_pitch])
+            rotate([0, 90, 0]) tine_socket();   // гнездо защёлки сменного зуба
+    }
     for (k = [0 : n - 1]) translate([0, 0, -cage_paddle_w / 2 + comb_pitch / 2 + k * comb_pitch]) color("black") {
         translate([-cage_paddle_h / 2 + comb_tip_r, 0, 0]) rotate([0, 90, 0]) cylinder(d = comb_tine_d, h = cage_paddle_h - comb_tip_r);
         translate([-cage_paddle_h / 2 + comb_tip_r, 0, 0]) sphere(r = comb_tip_r);

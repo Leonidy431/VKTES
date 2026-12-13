@@ -94,5 +94,29 @@
   ],
   "paddle_blockage_mean": 0.029,
   "paddle_blockage_max": 0.041
+ },
+ {
+  "variant": "v4.4 (расчёски наружу по всей сфере, 112 шт.)",
+  "cant_deg": 15,
+  "dihedral_deg": -12,
+  "vertical_thrust_fraction": 0.9448,
+  "adjacent_wake_overlap_depth_mm": [
+   675,
+   null,
+   675,
+   null,
+   675,
+   null
+  ],
+  "wake_hit_latitude_deg": [
+   -37.0,
+   -37.0,
+   -37.0,
+   -37.0,
+   -37.0,
+   -37.0
+  ],
+  "paddle_blockage_mean": 0.051,
+  "paddle_blockage_max": 0.082
  }
 ]
