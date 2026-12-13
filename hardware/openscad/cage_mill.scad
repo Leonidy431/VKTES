@@ -71,7 +71,23 @@ module cutter_tier() {
 }
 module tether_mast() { color("red") translate([0, 0, core_z + hub_h/2]) cylinder(d = tether_mast_d, h = sphere_r + tether_mast_h - hub_h/2); }
 
-module assembly() { outer_sphere(); gimbal(); hub(); plane1_lift(); planes2to5_side(); cutter_tier(); tether_mast(); }
+// v4: лопатки на самой сетке — сгребают снег при качании сферы
+module cage_paddles() {
+    translate([0, 0, core_z]) for (i = [0 : paddle_on_cage_n - 1]) for (lat = cage_paddle_lats)
+        rotate([0, 0, i * 360 / paddle_on_cage_n + (lat == cage_paddle_lats[0] ? 0 : 180 / paddle_on_cage_n)])
+            rotate([0, -lat, 0]) translate([sphere_r - cage_paddle_h / 2, 0, 0])
+                color("black") cube([cage_paddle_h, cage_paddle_t, cage_paddle_w], center = true);
+}
+// привод качания: мотор-редуктор на оси внутреннего кольца кардана
+module gimbal_drive() {
+    color("crimson") translate([0, sphere_r - 75, core_z]) rotate([90, 0, 0]) cylinder(d = 90, h = 70, center = true);
+    color("crimson") translate([0, -(sphere_r - 75), core_z]) rotate([90, 0, 0]) cylinder(d = 60, h = 40, center = true);
+}
+module assembly() {
+    outer_sphere(); gimbal(); gimbal_drive(); cage_paddles(); hub(); plane1_lift(); planes2to5_side(); tether_mast();
+    if (cutter_enabled) cutter_tier();
+}
 assembly();
 echo(str("D сферы, мм: ", 2 * sphere_r, "; зазор лопатки до кровли, мм: ", blade_z));
 echo(str("Окружная скорость лопатки, м/с: ", PI * cut_prop_d / 1000 * cut_rpm / 60));
+echo(str("v4: лопаток на сетке ", paddle_on_cage_n * len(cage_paddle_lats), ", кромка при рывке ±", swing_amp_deg, "° @", swing_hz, " Гц: v_max ≈ ", 2*PI*swing_hz*swing_amp_deg*PI/180*sphere_r/1000, " м/с"));
