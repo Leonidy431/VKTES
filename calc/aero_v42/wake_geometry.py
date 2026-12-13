@@ -12,6 +12,7 @@ rotate([a, b, 0]) = Ry(b)·Rx(a), затем поворот луча Rz(i·60°)
   4. какая доля сечения струи перекрыта лопатками клетки по фазе качания ±25°.
 Единицы: мм, градусы. Все входы взяты из hardware/openscad/params.scad.
 """
+
 from __future__ import annotations
 
 import json
@@ -23,14 +24,14 @@ import numpy as np
 SPHERE_R = 770.0
 ARM_R = 490.0
 PROP_R = 457.0 / 2
-ROTOR_DZ = 50.0          # плоскость винта над центром сферы (motor_h + 8), мм
+ROTOR_DZ = 50.0  # плоскость винта над центром сферы (motor_h + 8), мм
 N = 6
 PADDLE_LATS = (-65.0, -15.0)  # v4.2; v4.1 было (-55, -35)
 PADDLE_PER_ROW = 12
 PADDLE_W, PADDLE_H = 140.0, 60.0
 SWING = 25.0
 WAKE_R = PROP_R / math.sqrt(2)
-SOLIDITY = 1.0           # доля непрозрачной площади лопатки: 1.0 сплошная, 0.4 расчёска v4.3
+SOLIDITY = 1.0  # доля непрозрачной площади лопатки: 1.0 сплошная, 0.4 расчёска v4.3
 
 
 def rx(a: float) -> np.ndarray:
@@ -70,7 +71,7 @@ def overlap_depth(p1, d1, p2, d2, max_depth=4000.0, step=5.0) -> float | None:
 
 def sphere_hit(p, d) -> np.ndarray:
     b = float(p @ d)
-    c = float(p @ p) - SPHERE_R ** 2
+    c = float(p @ p) - SPHERE_R**2
     s = -b + math.sqrt(b * b - c)
     return p + d * s
 
@@ -81,12 +82,14 @@ def paddle_points(swing_deg: float) -> list[np.ndarray]:
         for k in range(PADDLE_PER_ROW):
             lon = k * 360 / PADDLE_PER_ROW
             la, lo = math.radians(lat), math.radians(lon)
-            v = SPHERE_R * np.array([math.cos(la) * math.cos(lo), math.cos(la) * math.sin(lo), math.sin(la)])
+            v = SPHERE_R * np.array(
+                [math.cos(la) * math.cos(lo), math.cos(la) * math.sin(lo), math.sin(la)]
+            )
             pts.append(rx(swing_deg) @ v)  # качание клетки вокруг оси кардана X
     return pts
 
 
-FULL_COVER = False        # v4.4: расчёски по всей сфере, зубья наружу
+FULL_COVER = False  # v4.4: расчёски по всей сфере, зубья наружу
 COMB_LATS = range(-50, 81, 15)
 COMB_ARC = 300.0
 
@@ -99,14 +102,16 @@ def comb_points_full(swing_deg: float) -> list[np.ndarray]:
         for k in range(n):
             lon = k * 360 / n + (j % 2) * 180 / n
             la, lo = math.radians(lat), math.radians(lon)
-            v = r_c * np.array([math.cos(la) * math.cos(lo), math.cos(la) * math.sin(lo), math.sin(la)])
+            v = r_c * np.array(
+                [math.cos(la) * math.cos(lo), math.cos(la) * math.sin(lo), math.sin(la)]
+            )
             pts.append(rx(swing_deg) @ v)
     return pts
 
 
 def blockage(p, d) -> tuple[float, float]:
     hit = sphere_hit(p, d)
-    area = math.pi * WAKE_R ** 2
+    area = math.pi * WAKE_R**2
     fr = []
     for sw in np.linspace(-SWING, SWING, 21):
         pts = comb_points_full(sw) if FULL_COVER else paddle_points(sw)
@@ -127,7 +132,9 @@ def analyse(name: str, cant: float, dihedral: float) -> dict:
         bl_mean.append(m)
         bl_max.append(x)
     return {
-        "variant": name, "cant_deg": cant, "dihedral_deg": dihedral,
+        "variant": name,
+        "cant_deg": cant,
+        "dihedral_deg": dihedral,
         "vertical_thrust_fraction": round(vert, 4),
         "adjacent_wake_overlap_depth_mm": [None if x is None else round(x) for x in depths],
         "wake_hit_latitude_deg": [round(x, 1) for x in lats],
@@ -136,8 +143,14 @@ def analyse(name: str, cant: float, dihedral: float) -> dict:
     }
 
 
-def run(name: str, cant: float, dihedral: float, lats: tuple[float, float], solidity: float,
-        full: bool = False) -> dict:
+def run(
+    name: str,
+    cant: float,
+    dihedral: float,
+    lats: tuple[float, float],
+    solidity: float,
+    full: bool = False,
+) -> dict:
     global PADDLE_LATS, SOLIDITY, FULL_COVER
     PADDLE_LATS, SOLIDITY, FULL_COVER = lats, solidity, full
     return analyse(name, cant, dihedral)
@@ -149,6 +162,8 @@ if __name__ == "__main__":
         run("v4.2 (сплошные, -65/-15)", 15, -12, (-65.0, -15.0), 1.0),
         run("v4.3 (расчёска 0.4, -65/-15)", 15, -12, (-65.0, -15.0), 0.4),
         run("v4.3b (расчёска 0.4, -55/-35)", 15, -12, (-55.0, -35.0), 0.4),
-        run("v4.4 (расчёски наружу по всей сфере, 112 шт.)", 15, -12, (-65.0, -15.0), 0.4, full=True),
+        run(
+            "v4.4 (расчёски наружу по всей сфере, 112 шт.)", 15, -12, (-65.0, -15.0), 0.4, full=True
+        ),
     ]
     json.dump(res, sys.stdout, ensure_ascii=False, indent=1)

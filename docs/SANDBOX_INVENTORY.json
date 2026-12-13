@@ -1,0 +1,101 @@
+{
+ "apt_packages": {
+  "openfoam": "1912.200626-2build3",
+  "gmsh": "4.12.1+ds1-1.1build2",
+  "openscad": "2021.01-6build4",
+  "xvfb": "2:21.1.12-1ubuntu1.9",
+  "paraview": "не установлен"
+ },
+ "tools": {
+  "simpleFoam": "/usr/bin/simpleFoam",
+  "gmsh": "/usr/bin/gmsh",
+  "openscad": "/usr/bin/openscad",
+  "xvfb-run": "/usr/bin/xvfb-run",
+  "ruff": "/root/.local/bin/ruff",
+  "mypy": "/usr/local/bin/mypy",
+  "pytest": "/usr/local/bin/pytest",
+  "gh": "/usr/local/bin/gh",
+  "git": "/usr/bin/git"
+ },
+ "repos": {
+  "/home/user/ludus": {
+   "branch": "main",
+   "head": "44d78791",
+   "remote": "https://github.com/leonidy431/ludus"
+  },
+  "/home/user/vktes": {
+   "branch": "claude/platform-search",
+   "head": "1c8f150",
+   "remote": "https://github.com/Leonidy431/VKTES.git"
+  }
+ },
+ "skills_installed": [
+  "android-ui-check",
+  "ansys-simulation",
+  "anti-entropy-governance",
+  "code-review-gate-zh",
+  "comsol-multiphysics",
+  "context-compression",
+  "context-doctor",
+  "deep-research",
+  "docx",
+  "fluid-dynamics-workflow",
+  "kami",
+  "karpathy-llm-wiki",
+  "material-properties-db",
+  "openfoam-cfd",
+  "openscad",
+  "parametric-3d-printing",
+  "pdf",
+  "pint-units",
+  "playwright-cli",
+  "pptx",
+  "pyvista-visualization",
+  "review-local-changes",
+  "review-pr",
+  "scipy-optimization",
+  "secure-planning-with-files",
+  "session-start-hook",
+  "skill-creator",
+  "structural-analysis-workflow",
+  "synced",
+  "traiage-review",
+  "translate-book",
+  "turbulence-models-db",
+  "unit-converter"
+ ],
+ "skills_sources": [
+  "Astro-Han_karpathy-llm-wiki",
+  "GanyuanRan_Aegis",
+  "NeoLabHQ_context-engineering-kit",
+  "OthmanAdi_planning-with-files",
+  "agent-ecosystem_skill-validator",
+  "andreahaku_openscad_claude_skill",
+  "anthropics_skills",
+  "ateymoori_oh-my-android",
+  "chrono-meta_forge-harness",
+  "deusyu_translate-book",
+  "flowful-ai_cad-skill",
+  "jordan-gibbs_hyperresearch",
+  "kyy-logs_code-review-gate-skill",
+  "microsoft_playwright-cli",
+  "mitsuhiko_agent-stuff",
+  "muratcankoylan_Agent-Skills-for-Context-Engineering",
+  "snyk_agent-scan",
+  "soljourner_claude-engineering-skills",
+  "tw93_Kami"
+ ],
+ "dirs_mb": {
+  "/home/user/actions-runner-vktes": 344.0,
+  "/home/user/leonidy431": 7.0,
+  "/home/user/ludus": 2280.0,
+  "/home/user/skills-src": 420.0,
+  "/home/user/vktes": 38.0
+ },
+ "runner": {
+  "path": "/home/user/actions-runner-vktes",
+  "exists": true
+ },
+ "python": "3.13.18",
+ "user": ""
+}
