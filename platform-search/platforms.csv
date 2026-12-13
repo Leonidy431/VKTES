@@ -1,10 +1,7 @@
-platform,class,role,key_data,sources
-Yarbo (Core + snow blower),tracked snow robot,closest analogue,"clearing 61cm; intake 30.5cm; ~35kg module; slope 36% (20-21deg); IPX5",https://www.wellbots.com/products/yarbo-snow-blower
-Yarbo M Series blade,tracked + plow,blade geometry reference,"blade 25.6in x 9.4in; angle +-25deg",https://www.core77.com/posts/140646/The-Yarbo-Autonomous-Snow-Blower
-Clearpath Warthog,tracked UGV,test rig for 1.2m blade snow resistance,"280kg; payload 272kg; -20..+40C; 18km/h; IP65/IP67 (sources differ)",https://www.generationrobots.com/media/Warthog_OverviewBrochure.pdf
-Freefly Alta X / Gen2,heavy multicopter,flight dynamics and thrust margin,"payload 15.9kg at T/W 2:1; empty 10.4kg; Gen2 -20..+50C; IP43",https://docs.freeflysystems.com/alta-x-gen2/specs/tech-specs
-Elistair Orion HL,tethered drone,tether scheme reference,"4kg at 90m or 5kg at 50m; up to 50h",https://www.militaryaerospace.com/uncrewed/article/14292215/unmanned-tethered-variable-height-antennas
-Mammotion Luba 2 AWD,wheeled mower,slope traction only,"slope up to 80% (~38deg)",https://www.turbovs.com/review/mammotion-luba-2-awd-3000hx-83183
-Husqvarna Automower 550 EPOS,wheeled mower,slope traction/navigation only,"slope 45% (manufacturer)",https://www.husqvarna.com/us/robotic-lawn-mowers/automower-550epos/
-Segway Navimow X3,wheeled mower,slope traction/navigation only,"slope ~50%; ~19.9kg",https://navimow.segway.com/pages/navimow-x3-specs
-DJI Agras T50,heavy multicopter (agro),thrust and payload reference,"frame 39.9kg w/o battery; 52kg with battery; max diagonal wheelbase 2200mm; spraying payload 40kg spreading 50kg (retail); MTOW 92kg spraying/103kg spreading per DJI (a marketplace lists 110/120kg - conflict); rotor diameter thrust and operating temp: n/d",https://ag.dji.com/t50/specs
+platform,class,role,key_data,sources,priority
+Freefly Alta X / Gen2,heavy multicopter,flight dynamics and thrust margin,"payload 15.9kg at T/W 2:1; empty 10.4kg; Gen2 -20..+50C; IP43",https://docs.freeflysystems.com/alta-x-gen2/specs/tech-specs,1-flying
+Elistair Orion HL,tethered drone,tether scheme reference,"4kg at 90m or 5kg at 50m; up to 50h",https://www.militaryaerospace.com/uncrewed/article/14292215/unmanned-tethered-variable-height-antennas,1-flying
+Mammotion Luba 2 AWD,wheeled mower,slope traction only,"slope up to 80% (~38deg)",https://www.turbovs.com/review/mammotion-luba-2-awd-3000hx-83183,3-wheeled (slope/navigation only)
+Husqvarna Automower 550 EPOS,wheeled mower,slope traction/navigation only,"slope 45% (manufacturer)",https://www.husqvarna.com/us/robotic-lawn-mowers/automower-550epos/,3-wheeled (slope/navigation only)
+Segway Navimow X3,wheeled mower,slope traction/navigation only,"slope ~50%; ~19.9kg",https://navimow.segway.com/pages/navimow-x3-specs,3-wheeled (slope/navigation only)
+DJI Agras T50,heavy multicopter (agro),thrust and payload reference,"frame 39.9kg w/o battery; 52kg with battery; max diagonal wheelbase 2200mm; spraying payload 40kg spreading 50kg (retail); MTOW 92kg spraying/103kg spreading per DJI (a marketplace lists 110/120kg - conflict); rotor diameter thrust and operating temp: n/d",https://ag.dji.com/t50/specs,1-flying
