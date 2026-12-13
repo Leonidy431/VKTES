@@ -13,7 +13,7 @@ module motor(d, h)  { color("dimgray") cylinder(d = d, h = h); }
 
 // ---------- Внешняя сфера (стеклопластик + Dyneema), вращается свободно ----------
 module outer_sphere() {
-    intersection() { translate([-3000, -3000, skid_tube_d/2]) cube(6000); sphere_wires(); }
+    intersection() { translate([-3000, -3000, skid_tube_d/2]) cube(6000); if (cage_woven) woven_cage(); else sphere_wires(); }
     skid();
 }
 module sphere_wires() {
@@ -130,6 +130,18 @@ module deflectors() {
 module gimbal_stops() {
     for (a = [gimbal_stop_deg, -gimbal_stop_deg]) color("black")
         translate([0, 0, core_z]) rotate([a, 0, 0]) translate([0, sphere_r - 75, 0]) cube([30, 30, 30], center = true);
+}
+// v4.5: плетёная клетка такро — 6 обручей-больших кругов, нормали = оси вершин икосаэдра
+phi = (1 + sqrt(5)) / 2;
+hoop_axes = [[0, 1, phi], [0, -1, phi], [1, phi, 0], [-1, phi, 0], [phi, 0, 1], [-phi, 0, 1]];
+module align_z(v) {   // повернуть ось Z вдоль вектора v
+    n = v / norm(v);
+    b = acos(n[2]); c = atan2(n[1], n[0]);
+    rotate([0, 0, c]) rotate([0, b, 0]) children();
+}
+module woven_cage() {
+    translate([0, 0, core_z]) for (a = hoop_axes) align_z(a)
+        color("seagreen") rotate_extrude($fn = 96) translate([sphere_r - hoop_t, -hoop_w / 2]) square([hoop_t, hoop_w]);
 }
 module assembly() {
     yaw_axis(); deflectors(); gimbal_stops();
