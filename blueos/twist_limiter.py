@@ -74,7 +74,8 @@ class TwistLimiter:
         t = self._turns
         sign = 1.0 if t >= 0 else -1.0
 
-        if abs(t) >= self._limit:
+        # Асимптота торможения не доходит до предела точно: порог с допуском 1e-3 об.
+        if abs(t) >= self._limit - 1e-3:
             self._unwinding = True
         if self._unwinding and abs(t) <= self._done:
             self._unwinding = False
