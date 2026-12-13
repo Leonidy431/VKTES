@@ -1,5 +1,6 @@
 // Борей CAGE_MILL v2 — шар-клетка, винты в 5 плоскостях, внешняя сфера на карданном подвесе.
 include <params.scad>
+use <brush_holder.scad>
 sphere_r   = 770;   // v3: Ø1.54 м (было 2.1)                 // внешняя сфера: охватывает диски несущих винтов (600+381) + запас
 cap_r      = 420;                  // радиус плоского нижнего среза (полоз)
 cap_h      = sphere_r - sqrt(sphere_r*sphere_r - cap_r*cap_r);
@@ -90,13 +91,20 @@ module cage_combs_full() {
         n = max(4, round(2 * PI * sphere_r * cos(lat) / comb_arc_spacing));
         for (i = [0 : n - 1]) rotate([0, 0, i * 360 / n + (lat / comb_lat_step) % 2 * 180 / n])
             rotate([0, -lat, 0]) translate([sphere_r + (comb_outward ? cage_paddle_h / 2 : -cage_paddle_h / 2), 0, 0])
-                rotate([0, comb_outward ? 180 : 0, 0]) comb_paddle();
+                rotate([0, comb_outward ? 180 : 0, 0]) comb_unit();
     }
+}
+// v4.6: узел расчёски — готовая полосовая щётка в держателе или расчёска EPDM v4.4
+module comb_unit() {
+    if (comb_type == "brush")
+        // держатель лежит на сетке, ворс смотрит наружу (ось X локальной системы — радиально)
+        translate([cage_paddle_h / 2, 0, 0]) rotate([0, -90, 0]) rotate([0, 0, 90]) { brush_holder(); translate([0, 0, 14 - 3.2 - 5.5]) brush_strip(brush_len, brush_pile); }
+    else comb_paddle();
 }
 // v4.4: гнездо защёлки: цилиндр шипа + кольцевая канавка под буртик
 module tine_socket() {
-    cylinder(d = tine_snap_d + clearance, h = tine_snap_h + eps);
-    translate([0, 0, tine_snap_h - 2]) cylinder(d = tine_snap_d + 2 * tine_snap_lip + clearance, h = 1.2);
+    cylinder(d = tine_snap_d + tine_clearance, h = tine_snap_h + eps);
+    translate([0, 0, tine_snap_h - 2]) cylinder(d = tine_snap_d + 2 * tine_snap_lip + tine_clearance, h = 1.2);
 }
 // v4.3: лопатка-«расчёска»: корешок + гибкие зубья с круглыми концами вдоль радиуса
 module comb_paddle() {
