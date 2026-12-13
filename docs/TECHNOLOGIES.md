@@ -141,6 +141,7 @@
 | 96 | CI: ruff, mypy --strict, pytest, порог покрытия ≥ 99 % | КОД | `.github/workflows/ci.yml` |
 | 97 | Проверка согласованности репо (карта импортов, ссылки, таблицы) | КОД | `tests/test_repo_consistency.py` |
 | 98 | Аудит 99 слепых зон | КОД (док) | `docs/blind_spots_audit.md` |
+| 99a | Эфемерный раннер CI в облачном контейнере сессии (ТАБУ CLAUDE.md, 2026-12-13); при 403 прокси — раннер на дев-сервере | КОД (скрипт) / БЛОКЕР прокси | `scripts/ci/install_runner_vktes.sh`, `.github/workflows/ci-devserver.yml` |
 | 99 | Еженедельный поиск деталей (расписание, понедельник) | КОД (задание) | `platform-search/parts_log.md` |
 
 Итого: КОД — 38, КОНЦЕПТ — 17, LUDUS→ — 38, НОВОЕ — 6.
