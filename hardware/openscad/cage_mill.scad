@@ -88,8 +88,18 @@ module yaw_axis() {
     color("purple") translate([0, 0, core_z + hub_h/2]) cylinder(d = yaw_bearing_d, h = yaw_bearing_h);
     color("orchid") translate([0, 0, core_z + hub_h/2 + yaw_bearing_h]) cylinder(d = slipring_d, h = slipring_h);
 }
+// v4.2: сетка-отбойник над каждым несущим винтом (ячейка <= 10 мм) и упоры кардана ±70°
+module deflectors() {
+    for (i = [0 : lift_n - 1]) rotate([0, 0, i * 360 / lift_n])
+        translate([lift_arm_r, 0, core_z]) rotate([(i % 2 == 0 ? 1 : -1) * lift_cant, -lift_dihedral, 0])
+            color("lightgray", 0.35) translate([0, 0, motor_h + 60]) cylinder(d = lift_prop_d + 20, h = deflector_t);
+}
+module gimbal_stops() {
+    for (a = [gimbal_stop_deg, -gimbal_stop_deg]) color("black")
+        translate([0, 0, core_z]) rotate([a, 0, 0]) translate([0, sphere_r - 75, 0]) cube([30, 30, 30], center = true);
+}
 module assembly() {
-    yaw_axis();
+    yaw_axis(); deflectors(); gimbal_stops();
     outer_sphere(); gimbal(); gimbal_drive(); cage_paddles(); hub(); plane1_lift(); planes2to5_side(); tether_mast();
     if (cutter_enabled) cutter_tier();
 }
