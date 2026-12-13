@@ -33,6 +33,7 @@ from .safety_monitor import SafetyMonitor, SafetyState, SafetyTelemetry
 from .state_machine import State, StateMachine
 from .thermal_analyzer import ThermalAnalyzer
 from .tilt_controller import SnowType, TiltController
+from .v45_guard import GuardDecision, V45Guard
 
 logger = logging.getLogger("blueos")
 
@@ -80,6 +81,13 @@ class BoreasController:
         # Датчики режима CAGE_MILL (заполняются драйверами дальномера и IMU)
         self.cage_mill_clearance_mm: float = config.CAGE_MILL_MIN_BLADE_CLEARANCE_MM * 2
         self.cage_mill_vibration_g: float = 0.0
+
+        # v4.5: потолок высоты и закрутка кабеля — решение за оператором, журнал
+        self.v45 = V45Guard()
+        self.target_altitude_m: float = 0.0
+        self.cage_angle_rad: float = 0.0
+        self.cage_rate_request: float = 0.0
+        self.v45_decision: GuardDecision | None = None
 
         # Слушатель переходов состояний
         self.sm.add_listener(self._on_state_change)
@@ -263,6 +271,9 @@ class BoreasController:
     def _tick(self) -> None:
         """Выполнить логику текущего состояния."""
         state = self.sm.state
+        self.v45_decision = self.v45.check(
+            self.target_altitude_m, self.cage_angle_rad, self.cage_rate_request
+        )
 
         if state == State.IDLE:
             self._tick_idle()

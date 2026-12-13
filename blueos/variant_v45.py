@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import math
 
-from blueos.config import V45_MAX_ALTITUDE_M, V45_ONBOARD_BATTERY
+from .config import V45_MAX_ALTITUDE_M, V45_ONBOARD_BATTERY
 
 
 def clamp_altitude_target(target_m: float) -> float:
