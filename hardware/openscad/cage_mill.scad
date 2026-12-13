@@ -76,7 +76,17 @@ module cage_paddles() {
     translate([0, 0, core_z]) for (i = [0 : paddle_on_cage_n - 1]) for (lat = cage_paddle_lats)
         rotate([0, 0, i * 360 / paddle_on_cage_n + (lat == cage_paddle_lats[0] ? 0 : 180 / paddle_on_cage_n)])
             rotate([0, -lat, 0]) translate([sphere_r - cage_paddle_h / 2, 0, 0])
-                color("black") cube([cage_paddle_h, cage_paddle_t, cage_paddle_w], center = true);
+                if (comb_enabled) comb_paddle();
+                else color("black") cube([cage_paddle_h, cage_paddle_t, cage_paddle_w], center = true);
+}
+// v4.3: лопатка-«расчёска»: корешок + гибкие зубья с круглыми концами вдоль радиуса
+module comb_paddle() {
+    n = floor(cage_paddle_w / comb_pitch);
+    color("dimgray") translate([cage_paddle_h / 2 - comb_base_h / 2, 0, 0]) cube([comb_base_h, cage_paddle_t + 4, cage_paddle_w], center = true);
+    for (k = [0 : n - 1]) translate([0, 0, -cage_paddle_w / 2 + comb_pitch / 2 + k * comb_pitch]) color("black") {
+        translate([-cage_paddle_h / 2 + comb_tip_r, 0, 0]) rotate([0, 90, 0]) cylinder(d = comb_tine_d, h = cage_paddle_h - comb_tip_r);
+        translate([-cage_paddle_h / 2 + comb_tip_r, 0, 0]) sphere(r = comb_tip_r);
+    }
 }
 // привод качания: мотор-редуктор на оси внутреннего кольца кардана
 module gimbal_drive() {

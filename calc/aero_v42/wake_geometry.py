@@ -30,6 +30,7 @@ PADDLE_PER_ROW = 12
 PADDLE_W, PADDLE_H = 140.0, 60.0
 SWING = 25.0
 WAKE_R = PROP_R / math.sqrt(2)
+SOLIDITY = 1.0           # доля непрозрачной площади лопатки: 1.0 сплошная, 0.4 расчёска v4.3
 
 
 def rx(a: float) -> np.ndarray:
@@ -91,7 +92,7 @@ def blockage(p, d) -> tuple[float, float]:
     fr = []
     for sw in np.linspace(-SWING, SWING, 21):
         n_in = sum(1 for q in paddle_points(sw) if np.linalg.norm(q - hit) < WAKE_R)
-        fr.append(n_in * PADDLE_W * PADDLE_H / area)
+        fr.append(n_in * PADDLE_W * PADDLE_H * SOLIDITY / area)
     return float(np.mean(fr)), float(np.max(fr))
 
 
@@ -116,6 +117,17 @@ def analyse(name: str, cant: float, dihedral: float) -> dict:
     }
 
 
+def run(name: str, cant: float, dihedral: float, lats: tuple[float, float], solidity: float) -> dict:
+    global PADDLE_LATS, SOLIDITY
+    PADDLE_LATS, SOLIDITY = lats, solidity
+    return analyse(name, cant, dihedral)
+
+
 if __name__ == "__main__":
-    res = [analyse("v4.1", 20, 5), analyse("v4.2", 15, -12)]
+    res = [
+        run("v4.1 (сплошные, -55/-35)", 20, 5, (-55.0, -35.0), 1.0),
+        run("v4.2 (сплошные, -65/-15)", 15, -12, (-65.0, -15.0), 1.0),
+        run("v4.3 (расчёска 0.4, -65/-15)", 15, -12, (-65.0, -15.0), 0.4),
+        run("v4.3b (расчёска 0.4, -55/-35)", 15, -12, (-55.0, -35.0), 0.4),
+    ]
     json.dump(res, sys.stdout, ensure_ascii=False, indent=1)
