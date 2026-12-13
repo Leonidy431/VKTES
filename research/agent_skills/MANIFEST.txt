@@ -1,0 +1,19 @@
+deusyu/translate-book 26c87c5 LICENSE skills=1
+anthropics/skills c82f95b NO_LICENSE skills=20
+tw93/Kami e2e167c LICENSE skills=2
+jordan-gibbs/hyperresearch ea74a73 LICENSE skills=1
+Astro-Han/karpathy-llm-wiki eafcc77 LICENSE skills=1
+OthmanAdi/planning-with-files e19a7a1 LICENSE skills=19
+muratcankoylan/Agent-Skills-for-Context-Engineering 9f062ca LICENSE skills=26
+chrono-meta/forge-harness 9f3c898 LICENSE skills=74
+agent-ecosystem/skill-validator 55626c0 LICENSE skills=14
+GanyuanRan/Aegis 9c3b4c6 LICENSE skills=23
+NeoLabHQ/context-engineering-kit 65cedb2 LICENSE skills=204
+kyy-logs/code-review-gate-skill a686bc0 LICENSE skills=2
+microsoft/playwright-cli 9d4d8e9 LICENSE skills=2
+snyk/agent-scan 154947d LICENSE skills=21
+ateymoori/oh-my-android 6df016c LICENSE skills=1
+andreahaku/openscad_claude_skill 3483e23 NO_LICENSE
+mitsuhiko/agent-stuff 0865c84 LICENSE
+soljourner/claude-engineering-skills 1c3340b LICENSE
+flowful-ai/cad-skill ebc8049 LICENSE
