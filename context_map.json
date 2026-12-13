@@ -291,6 +291,26 @@
       "test_file": null,
       "note": "Изменение любой константы здесь потенциально влияет на 11 модулей и main.py. См. CLAUDE.md 'Key constants'.",
       "imports": []
+    },
+    "blueos/operator_alerts.py": {
+      "role": "Все константы проекта. Не содержит логики.",
+      "imported_by": [
+        "blueos/backup_power.py",
+        "blueos/burst_vibrator.py",
+        "blueos/cage_mill.py",
+        "blueos/hover_blow.py",
+        "blueos/main.py",
+        "blueos/mavlink_interface.py",
+        "blueos/perception.py",
+        "blueos/planner.py",
+        "blueos/power_manager.py",
+        "blueos/safety_monitor.py",
+        "blueos/thermal_analyzer.py",
+        "blueos/tilt_controller.py"
+      ],
+      "test_file": null,
+      "note": "Изменение любой константы здесь потенциально влияет на 11 модулей и main.py. См. CLAUDE.md 'Key constants'.",
+      "imports": []
     }
   },
   "impact_radius_examples": {

@@ -33,6 +33,10 @@ def test_altitude_warn_then_operator_allows(tmp_path: Path) -> None:
     assert ev == ["warning", "operator_allow", "exceeded_by_operator"]
     assert _lines(p)[-1]["responsibility"] == "оператор"
     assert _lines(p)[-1]["operator"] == "Гаврилов"
+    g.check(1.0, 0.0, 0.0)  # вернулись в пределы — разрешение сгорело
+    assert _lines(p)[-1]["event"] == "operator_allow_expired"
+    assert g.check(3.0, 0.0, 0.0).target_altitude_m == 1.5
+    g.operator_allow(ALTITUDE, "Гаврилов", "ещё раз")
     g.operator_revoke(ALTITUDE)
     g.operator_revoke(ALTITUDE)
     assert g.check(3.0, 0.0, 0.0).target_altitude_m == 1.5
@@ -66,3 +70,10 @@ def test_main_tick_runs_guard() -> None:
     c._tick()
     assert c.v45_decision is not None
     assert c.v45_decision.target_altitude_m == 1.5 and c.v45_decision.warnings
+
+
+def test_journal_onboard_and_gcs(tmp_path: Path) -> None:
+    gcs: list[str] = []
+    g = V45Guard(log_path=tmp_path / "j.jsonl", gcs_journal=gcs.append)
+    g.check(3.0, 0.0, 0.0)
+    assert len(gcs) == 1 and len(_lines(tmp_path / "j.jsonl")) == 1

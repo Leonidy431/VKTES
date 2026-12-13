@@ -13,6 +13,7 @@ from __future__ import annotations
 import json
 import logging
 import time
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -43,10 +44,13 @@ class _Override:
 
 @dataclass
 class V45Guard:
-    log_path: Path | None = None
+    log_path: Path | None = None  # журнал на борту
+    gcs_journal: Callable[[str], object] | None = None  # копия на наземную станцию
     twist: TwistLimiter = field(default_factory=TwistLimiter)
+    notify: Callable[[str], object] | None = None
     _overrides: dict[str, _Override] = field(default_factory=dict)
     _warned: set[str] = field(default_factory=set)
+    _used: dict[str, bool] = field(default_factory=dict)
 
     def operator_allow(self, limit: str, operator: str, reason: str) -> None:
         """Оператор разрешает превышение предела под свою ответственность."""
@@ -73,12 +77,14 @@ class V45Guard:
             if ALTITUDE in self._overrides:
                 alt = target_altitude_m
                 overridden.append(ALTITUDE)
+                self._used[ALTITUDE] = True
                 self._journal("exceeded_by_operator", ALTITUDE, detail=msg)
             else:
                 warnings.append(msg + " — ограничено, решение за оператором")
                 self._warn_once(ALTITUDE, msg)
         else:
             self._warned.discard(ALTITUDE)
+            self._expire(ALTITUDE)
 
         tw = self.twist.update(cage_angle_rad, cage_rate)
         rate = tw.allowed_rate
@@ -87,19 +93,30 @@ class V45Guard:
             if TWIST in self._overrides:
                 rate = cage_rate
                 overridden.append(TWIST)
+                self._used[TWIST] = True
                 self._journal("exceeded_by_operator", TWIST, detail=msg)
             else:
                 warnings.append(msg + " — ограничено, решение за оператором")
                 self._warn_once(TWIST, msg)
         else:
             self._warned.discard(TWIST)
+            self._expire(TWIST)
 
         return GuardDecision(alt, rate, tuple(warnings), tuple(overridden))
+
+    def _expire(self, limit: str) -> None:
+        # Разрешение — на один раз: вернулись в пределы → разрешение сгорает.
+        if limit in self._overrides and self._used.get(limit):
+            del self._overrides[limit]
+            self._used.pop(limit, None)
+            self._journal("operator_allow_expired", limit)
 
     def _warn_once(self, limit: str, msg: str) -> None:
         if limit not in self._warned:
             self._warned.add(limit)
             logger.warning("ПРЕДУПРЕЖДЕНИЕ ОПЕРАТОРУ: %s", msg)
+            if self.notify is not None:
+                self.notify(msg)
             self._journal("warning", limit, detail=msg)
 
     def _journal(self, event: str, limit: str, **kw: str) -> None:
@@ -110,6 +127,9 @@ class V45Guard:
             if ov is not None:
                 rec.setdefault("operator", ov.operator)
         logger.warning("ЖУРНАЛ v4.5: %s", rec)
+        line = json.dumps(rec, ensure_ascii=False)
+        if self.gcs_journal is not None:
+            self.gcs_journal(line)
         if self.log_path is not None:
             with self.log_path.open("a", encoding="utf-8") as f:
-                f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+                f.write(line + "\n")
